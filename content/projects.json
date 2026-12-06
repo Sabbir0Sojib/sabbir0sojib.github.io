@@ -1,5 +1,13 @@
 [
   {
+    "title": "UAV Mapper",
+    "year": "2026",
+    "date": "2026-12-05",
+    "description": "Turns drone photos into orthomosaics, elevation models, point clouds and QA reports with OpenDroneMap, in one notebook cell on free Kaggle and Google Colab GPUs. Works for RGB and multispectral surveys (NDVI, NDRE, GNDVI), with no installation.",
+    "tools": "Python, OpenDroneMap, Kaggle, Google Colab",
+    "repo": "https://github.com/Sabbir0Sojib/UAV-Mapper"
+  },
+  {
     "title": "Zero Hour Atlas",
     "year": "2026",
     "date": "2026-09-11",
