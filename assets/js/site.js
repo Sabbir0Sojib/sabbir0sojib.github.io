@@ -186,8 +186,8 @@
       var tools = String(p.tools || "").split(",").map(function (t) { return t.trim(); }).filter(Boolean).join(", ");
       var media = p.image
         ? '<img src="' + esc(src(p.image)) + '"' + dims(p.image) + ' alt="" loading="lazy">'
-        : '<span class="proj__tile">' + icon("github") + "</span>";
-      return '<article class="pcard"><div class="mat pcard__media" aria-hidden="true">' + media + "</div>" +
+        : '<span class="proj__tile">' + icon("github") + '<span class="proj__tile-name">' + esc(p.title) + "</span></span>";
+      return '<article class="pcard"><div class="mat pcard__media' + (p.image ? "" : " mat--tile") + '" aria-hidden="true">' + media + "</div>" +
         '<div class="pcard__top"><h3 class="pcard__title"><a href="' + esc(safeUrl(p.repo)) + '" target="_blank" rel="noopener">' + esc(p.title) + "</a></h3>" +
         '<span class="shot__year">' + esc(p.year) + "</span></div>" +
         '<p class="pcard__text">' + esc(p.description) + "</p>" +
@@ -240,9 +240,9 @@
       var tools = String(p.tools || "").split(",").map(function (t) { return t.trim(); }).filter(Boolean).join(", ");
       var media = p.image
         ? '<img src="' + esc(src(p.image)) + '"' + dims(p.image) + ' alt="' + esc(p.image_alt || p.title) + '" loading="lazy">'
-        : '<span class="proj__tile">' + icon("github") + "</span>";
+        : '<span class="proj__tile">' + icon("github") + '<span class="proj__tile-name">' + esc(p.title) + "</span></span>";
       return '<article class="proj">' +
-        '<a class="mat proj__media" href="' + esc(safeUrl(p.repo)) + '" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">' + media + "</a>" +
+        '<a class="mat proj__media' + (p.image ? "" : " mat--tile") + '" href="' + esc(safeUrl(p.repo)) + '" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">' + media + "</a>" +
         '<div class="proj__body">' +
           '<div class="proj__top"><h2 class="proj__title"><a href="' + esc(safeUrl(p.repo)) + '" target="_blank" rel="noopener">' + esc(p.title) + '</a></h2><span class="shot__year">' + esc(p.year) + "</span></div>" +
           '<p class="proj__text">' + esc(p.description) + "</p>" +

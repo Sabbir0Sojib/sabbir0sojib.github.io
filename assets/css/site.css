@@ -495,8 +495,18 @@ cite { font-style: normal; }
 }
 .proj:first-child { padding-top: 0; }
 .proj__media { aspect-ratio: 16 / 10; cursor: pointer; text-decoration: none; }
-.proj__tile { display: flex; flex-direction: column; align-items: center; gap: 12px; color: var(--ink-2); text-align: center; }
-.proj__tile .i { width: 36px; height: 36px; color: var(--ink); }
+/* Projects without a preview image: a green cover with the terrain and the project name */
+.mat--tile { padding: 0; background: var(--forest); isolation: isolate; align-items: stretch; justify-content: stretch; }
+.mat--tile::before {
+  content: ""; position: absolute; inset: 0; z-index: -1;
+  background: url("../img/terrain.svg") right center / cover no-repeat;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 70%);
+  mask-image: linear-gradient(90deg, transparent 0%, #000 70%);
+}
+.mat--tile, .mat--tile:hover { background: var(--forest); cursor: pointer; }
+.proj__tile { display: flex; flex-direction: column; justify-content: space-between; gap: 16px; width: 100%; padding: clamp(20px, 2.4vw, 32px); color: var(--on-forest); text-align: left; }
+.proj__tile .i { width: 28px; height: 28px; color: var(--on-forest-2); }
+.proj__tile-name { font-family: var(--serif); font-weight: 500; font-size: clamp(1.5rem, 1.1rem + 1.4vw, 2.25rem); line-height: 1.1; max-width: 16ch; text-wrap: balance; }
 .proj__body { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
 .proj__top { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; }
 .proj__title { font-family: var(--serif); font-weight: 500; font-size: clamp(1.5rem, 1.25rem + 0.8vw, 1.875rem); line-height: 1.15; }
