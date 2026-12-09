@@ -51,6 +51,7 @@ def person_jsonld():
         "affiliation": {"@type": "CollegeOrUniversity", "name": "Pabna University of Science and Technology"},
         "address": {"@type": "PostalAddress", "addressLocality": "Pabna", "addressCountry": "BD"},
         "knowsAbout": ["GIS", "Remote sensing", "Cartography"] + p.get("interests", []),
+        "award": [f'{a.get("text", "")} ({a.get("year", "")})'.replace(" ()", "") for a in p.get("awards", []) if a.get("text")],
         "sameAs": [u for u in (orcid, p.get("linkedin"), p.get("github"), p.get("scholar"), p.get("researchgate"), p.get("academia")) if u],
     }
     data.pop("@context")
