@@ -101,6 +101,8 @@ b, strong { font-weight: 600; }
 cite { font-style: normal; }
 ::selection { background: var(--accent-soft); color: var(--accent-hover); }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
+/* On the green bands and in the dark viewer the green ring would vanish: white instead */
+.utility :focus-visible, .site-head :focus-visible, .band :focus-visible, .site-foot :focus-visible, .lightbox :focus-visible { outline-color: #fff; }
 
 .mono { font-family: var(--mono); font-size: 0.85em; font-variant-numeric: tabular-nums; }
 .num { font-variant-numeric: tabular-nums; }
@@ -724,7 +726,7 @@ a, button, [role="button"], label { touch-action: manipulation; }   /* no double
   .lvls { gap: 4px; }
   .lvl { align-items: center; text-align: center; padding: 8px 4px; }
   .game__panel { border-right: 0; border-bottom: 1px solid var(--line); padding: 16px 20px; gap: 12px; }
-  .game__tip, .game__stage[data-stage="ask"] .game__btn { display: none; }
+  .game__stage[data-stage="ask"] .game__btn { display: none; }
   .game__map { height: 62vh; min-height: 380px; }
   .game__float { display: flex; justify-content: center; position: absolute; left: 0; right: 0; bottom: 48px; z-index: 600; pointer-events: none; }
   .game__float[hidden] { display: none; }
@@ -791,10 +793,10 @@ main > :last-child:not(.band), main > :not(.band):not(.contact-sec):has(+ .light
   .head-cta { display: none; }
 }
 @media (max-width: 960px) {
-  .game { grid-template-columns: 1fr; height: auto; min-height: 0; }
+  .game { grid-template-columns: 1fr; grid-template-areas: "levels" "panel" "map"; height: auto; min-height: 0; }
+  .game--detective { grid-template-areas: "levels" "map" "panel"; }
   .game__map { height: 58vh; min-height: 360px; }
   .game__panel { padding: 20px 20px 20px; gap: 16px; }
-  .game__keys { display: none; }
   .split { grid-template-columns: 1fr; gap: 24px; }
   .split__head { position: static; display: flex; align-items: baseline; justify-content: space-between; gap: 16px; }
   .split__head .more-link { margin-top: 0; }

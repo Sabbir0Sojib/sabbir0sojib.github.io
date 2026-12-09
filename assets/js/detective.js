@@ -73,12 +73,11 @@
         maxZoom: 15, attribution: "Sentinel-2 cloudless 2020 by EOX"
       });
       var loaded = 0, failed = 0, switched = false;
-      esri.on("tileload", function () { loaded++; el.loading.hidden = true; });
+      esri.on("tileload", function () { loaded++; });
       esri.on("tileerror", function () {
         failed++;
         if (!switched && failed >= 6 && loaded === 0) { switched = true; map.removeLayer(esri); eox.addTo(map); }
       });
-      eox.on("tileload", function () { el.loading.hidden = true; });
       esri.addTo(map);
       map.setView([23.7, 90.4], 7);
       root.__map = map; // used by automated tests
@@ -97,16 +96,18 @@
     }
 
     var region = "bd", queue = [], pool = [], round = 0, total = 0, step = 0, answered = false, history = [];
+    var calm = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches; // no gliding map for visitors who asked for less motion
+    var focusNext = false; // after Next or Play again, keyboard focus goes to the first answer
 
     el.regions.innerHTML = Object.keys(REGIONS).map(function (k) {
-      return '<button class="region" type="button" role="radio" aria-checked="false" data-region="' + k + '">' + REGIONS[k].label + "</button>";
+      return '<button class="region" type="button" aria-pressed="false" data-region="' + k + '">' + REGIONS[k].label + "</button>";
     }).join("");
     var regBtns = Array.prototype.slice.call(el.regions.querySelectorAll(".region"));
     regBtns.forEach(function (b) { b.addEventListener("click", function () { newGame(b.getAttribute("data-region")); }); });
     function markRegion() {
       regBtns.forEach(function (b) {
         var on = b.getAttribute("data-region") === region;
-        b.setAttribute("aria-checked", on ? "true" : "false");
+        b.setAttribute("aria-pressed", on ? "true" : "false");
         b.classList.toggle("is-on", on);
       });
     }
@@ -129,6 +130,7 @@
       var id = ++gameId; // places that finish loading after the player switched region are ignored
       markRegion();
       ensureMap();
+      show(null); // hides the old question so it cannot be answered while the new places load
       el.loading.hidden = false;
       el.loading.textContent = "Loading places…";
       load(region).then(function (items) {
@@ -167,13 +169,14 @@
       el.next.hidden = true;
       worth();
       show("ask"); drawDots();
+      if (focusNext) { focusNext = false; var first = el.choices.querySelector(".choice"); if (first) first.focus({ preventScroll: true }); }
     }
 
     function zoomOut() {
       if (answered || step >= POINTS.length - 1) return;
       step++;
       var q = queue[round];
-      map.setView(q.at, Math.max(3, q.zoom - 2 * step), { animate: true });
+      map.setView(q.at, Math.max(3, q.zoom - 2 * step), { animate: !calm });
       el.zoom.disabled = step >= POINTS.length - 1;
       worth();
     }
@@ -201,7 +204,7 @@
         icon: L.divIcon({ className: "", html: '<span class="gpin gpin--answer"></span>', iconSize: [26, 26], iconAnchor: [13, 13] }),
         interactive: false, keyboard: false
       }).addTo(map).bindTooltip(esc(q.name), { permanent: true, direction: "right", offset: [12, 0], className: "gtip" });
-      map.setView(q.at, Math.max(3, q.zoom - 4), { animate: true });
+      map.setView(q.at, Math.max(3, q.zoom - 4), { animate: !calm });
       round++;
       el.next.textContent = round >= queue.length ? "See your score" : "Next place";
       el.next.hidden = false;
@@ -210,6 +213,7 @@
     }
 
     function finish() {
+      focusNext = false;
       var best = getBest(region), isBest = total > best;
       if (isBest) setBest(region, total);
       el.endlevel.textContent = "Satellite Detective: " + REGIONS[region].label;
@@ -224,8 +228,8 @@
     }
 
     el.zoom.addEventListener("click", zoomOut);
-    el.next.addEventListener("click", nextRound);
-    el.again.addEventListener("click", function () { newGame(); });
+    el.next.addEventListener("click", function () { focusNext = true; nextRound(); });
+    el.again.addEventListener("click", function () { focusNext = true; newGame(); });
 
     // Start when the game is first shown (the Fun page switches between games).
     var started = false;

@@ -8,6 +8,7 @@ Images are fitted inside MAX x MAX pixels, which is still sharp for "View full s
 import pathlib
 import re
 import sys
+from urllib.parse import quote, unquote
 
 from PIL import Image, ImageOps
 
@@ -57,16 +58,17 @@ def newest_twin(p):
     return twin
 
 files = list(pathlib.Path("content").glob("*.json")) + list(pathlib.Path(".").glob("*.html"))
-ref = re.compile(r"assets/img/[^\"'\s]+?\.(?:jpe?g|png)", re.IGNORECASE)
+ref = re.compile(r"assets/img/[^\"'\n<>]+?\.(?:jpe?g|png)", re.IGNORECASE)   # spaces allowed: uploads keep their file names
 for f in files:
     text = f.read_text(encoding="utf-8")
     new = text
     for old, rep in renamed.items():
-        new = new.replace(old, rep)
+        new = new.replace(old, rep).replace(quote(old), quote(rep))
     for m in set(ref.findall(new)):
-        twin = newest_twin(pathlib.Path(m))
-        if twin and not pathlib.Path(m).exists():
-            new = new.replace(m, twin.as_posix())
+        on_disk = pathlib.Path(unquote(m))   # a name with spaces may be written as "a b.png" or "a%20b.png"
+        twin = newest_twin(on_disk)
+        if twin and not on_disk.exists():
+            new = new.replace(m, quote(twin.as_posix()) if "%20" in m else twin.as_posix())
     if new != text:
         f.write_text(new, encoding="utf-8")
         print(f"updated {f}")

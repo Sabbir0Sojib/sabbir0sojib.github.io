@@ -1,14 +1,37 @@
 # Page generator for sabbir0sojib.github.io. Run: python3 .impeccable/build-pages.py
 import os, re, glob, datetime, json, html as _html
 OUT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))   # the repository folder
-VER = "20261206a"   # bump to force browsers to load new CSS/JS
+VER = "20261209a"   # bump to force browsers to load new CSS/JS
 NAV = [("index.html","Profile"),("research.html","Research"),("projects.html","Projects"),("maps.html","Maps"),("gallery.html","Gallery"),("fun.html","Fun")]
 CUR = ' aria-current="page"'
-ORCID = "https://orcid.org/0009-0001-9474-9287"
 SITE = "https://sabbir0sojib.github.io/"
 def content(name):
     with open(os.path.join(OUT, "content", name + ".json"), encoding="utf-8") as f:
         return json.load(f)
+
+# Profile links and site text come from Pages CMS (content/profile.json, content/site.json), never typed here
+_PROFILE, _SITE_TEXT = content("profile"), content("site")
+def _first_email(p):
+    for e in p.get("emails") or []:
+        addr = e.get("address") if isinstance(e, dict) else e
+        if addr: return str(addr).strip()
+    return ""
+EMAIL = _first_email(_PROFILE)
+ORCID_ID = str(_PROFILE.get("orcid") or "").strip()
+ORCID = "https://orcid.org/" + ORCID_ID if ORCID_ID else ""
+LINKEDIN = str(_PROFILE.get("linkedin") or "").strip()
+GITHUB = str(_PROFILE.get("github") or "").strip()
+def _profile_links(item):
+    """Utility bar and footer links, in the order ORCID, LinkedIn, GitHub, Email; empty fields are left out."""
+    e = lambda u: _html.escape(u, quote=True)
+    links = []
+    if ORCID: links.append(f'<a href="{e(ORCID)}" target="_blank" rel="me noopener">{icon("orcid")}ORCID</a>')
+    if LINKEDIN: links.append(f'<a href="{e(LINKEDIN)}" target="_blank" rel="me noopener">{icon("linkedin")}LinkedIn</a>')
+    if GITHUB: links.append(f'<a href="{e(GITHUB)}" target="_blank" rel="me noopener">{icon("github")}GitHub</a>')
+    if EMAIL: links.append(f'<a href="mailto:{e(EMAIL)}">{icon("envelope")}Email</a>')
+    return links
+FOOTER_TAGLINE = _html.escape(_SITE_TEXT.get("footer_tagline") or "")
+FOOTER_TEXT = _html.escape(_SITE_TEXT.get("footer") or "")
 
 def slug(t):
     """Page name for a map, the same rule as mapSlug() in assets/js/site.js."""
@@ -107,10 +130,7 @@ def page(fname, title, desc, body, extra_head="", extra_js="", og=None):
   <a class="skip" href="#main">Skip to content</a>
   <div class="utility">
     <div class="wrap utility__row">
-      <a href="{ORCID}" target="_blank" rel="me noopener">{icon("orcid")}ORCID</a>
-      <a href="https://www.linkedin.com/in/sabbir-sojib/" target="_blank" rel="me noopener">{icon("linkedin")}LinkedIn</a>
-      <a href="https://github.com/Sabbir0Sojib" target="_blank" rel="me noopener">{icon("github")}GitHub</a>
-      <a href="mailto:mdsabbirislam820@gmail.com">{icon("envelope")}Email</a>
+{chr(10).join("      " + l for l in _profile_links("bar"))}
     </div>
   </div>
   <header class="site-head">
@@ -136,7 +156,7 @@ def page(fname, title, desc, body, extra_head="", extra_js="", og=None):
     <div class="wrap site-foot__grid">
       <div class="site-foot__id">
         <p class="site-foot__name">Md Sabbir Islam</p>
-        <p class="site-foot__tag" data-site="footer_tagline">Maps, research and code on remote sensing and geospatial deep learning in Bangladesh</p>
+        <p class="site-foot__tag" data-site="footer_tagline">{FOOTER_TAGLINE}</p>
       </div>
       <nav aria-label="Footer">
         <p class="site-foot__h">Pages</p>
@@ -147,16 +167,13 @@ def page(fname, title, desc, body, extra_head="", extra_js="", og=None):
       <div>
         <p class="site-foot__h">Elsewhere</p>
         <ul class="site-foot__list">
-          <li><a href="mailto:mdsabbirislam820@gmail.com">{icon("envelope")}Email</a></li>
-          <li><a href="{ORCID}" target="_blank" rel="me noopener">{icon("orcid")}ORCID</a></li>
-          <li><a href="https://www.linkedin.com/in/sabbir-sojib/" target="_blank" rel="me noopener">{icon("linkedin")}LinkedIn</a></li>
-          <li><a href="https://github.com/Sabbir0Sojib" target="_blank" rel="me noopener">{icon("github")}GitHub</a></li>
+{chr(10).join("          <li>" + l + "</li>" for l in ([x for x in _profile_links("foot") if "mailto:" in x] + [x for x in _profile_links("foot") if "mailto:" not in x]))}
         </ul>
       </div>
     </div>
     <div class="wrap site-foot__base">
-      <p data-site="footer">&copy; 2026 Md Sabbir Islam (Sabbir Islam Sojib), PUST, Bangladesh.</p>
-      <a class="site-foot__top" href="#main">Back to top</a>
+      <p data-site="footer">{FOOTER_TEXT}</p>
+      <a class="site-foot__top" href="#top">Back to top</a>
     </div>
   </footer>
 </body>
@@ -184,7 +201,7 @@ LIGHTBOX = f'''    <dialog class="lightbox" aria-labelledby="lb-title">
           <a class="icon-btn" data-lb-original target="_blank" rel="noopener" aria-label="Open original image">{icon("arrow")}</a>
           <button class="icon-btn" type="button" data-lb-prev aria-label="Previous">{icon("prev")}</button>
           <button class="icon-btn" type="button" data-lb-next aria-label="Next">{icon("next")}</button>
-          <button class="icon-btn" type="button" data-lb-close aria-label="Close">{icon("close")}</button>
+          <button class="icon-btn" type="button" data-lb-close aria-label="Close" autofocus>{icon("close")}</button>
         </div>
       </div>
       <div class="lightbox__view"><img class="lightbox__img" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" alt=""></div>
@@ -379,7 +396,7 @@ fun = f"""    <div class="band">
 
       <section id="game-pin" role="tabpanel" aria-labelledby="tab-pin" data-gamebox="pin">
       <div class="game" data-game>
-        <div class="game__levels" role="radiogroup" aria-label="Level" data-levels></div>
+        <div class="game__levels" data-levels></div>
 
         <aside class="game__panel" aria-live="polite">
           <div class="game__top">
@@ -415,7 +432,7 @@ fun = f"""    <div class="band">
         </aside>
 
         <div class="game__map">
-          <div id="game-map" tabindex="0" aria-label="Unlabeled satellite map of Bangladesh. Click to place your guess."></div>
+          <div id="game-map" tabindex="0" aria-label="Unlabeled satellite map of Bangladesh. Click or tap to drop a pin. With the keyboard, arrow keys move the map and Enter drops a pin in the centre."></div>
           <p class="game__loading" data-loading>Loading map…</p>
           <div class="game__float" data-float hidden>
             <button class="btn btn--primary" type="button" data-lock-float disabled>Lock in guess</button>
@@ -426,7 +443,7 @@ fun = f"""    <div class="band">
 
       <section id="game-detective" role="tabpanel" aria-labelledby="tab-detective" data-gamebox="detective" hidden>
         <div class="game game--detective" data-detective>
-          <div class="game__levels"><div class="regions" role="radiogroup" aria-label="Region" data-dregions></div></div>
+          <div class="game__levels"><div class="regions" role="group" aria-label="Region" data-dregions></div></div>
 
           <aside class="game__panel" aria-live="polite">
             <div class="game__top">
@@ -468,7 +485,7 @@ fun = f"""    <div class="band">
       <section class="howto" aria-labelledby="howto-title">
         <div class="howto__intro">
           <h2 class="sec-title" id="howto-title" data-site="fun_howto_title">How to play</h2>
-          <p data-site="fun_howto">Pick a game and a region, Bangladesh or the whole world. In Pin the Place, tap the map to drop a pin and lock in your guess: a pin inside the right area, or right on the landmark, scores 1000 points, and the further away it lands, the fewer points you get. In Satellite Detective, name the place you see from above; zooming out helps, but lowers the points (1000, 600 or 300). Bangladesh covers 8 divisions, 64 districts, 544 upazilas and famous landmarks; World covers 167 countries and famous places.</p>
+          <p data-site="fun_howto">Pick a game and a region, Bangladesh or the whole world. In Pin the Place, tap the map to drop a pin and lock in your guess: a pin inside the right area, or right on the landmark, scores 1,000 points, and the further away it lands, the fewer points you get. In Satellite Detective, name the place you see from above; zooming out helps, but lowers the points (1,000, 600 or 300). Bangladesh covers 8 divisions, 64 districts, 544 upazilas and famous landmarks; World covers 167 countries and famous places.</p>
         </div>
         <h3 class="howto__sub" data-site="fun_places_title">Landmarks in the games</h3>
         <div class="howto__lists">
@@ -523,6 +540,12 @@ def tidy_desc(text):
     story, facts = split_desc(text)
     story = story.rstrip(" .;,")
     return " ".join(([story + "."] if story else []) + [f"{k}: {v.rstrip(' .;,')}." for k, v in facts])
+def small_srcset(img, width, sizes):
+    """srcset offering the 640 px copy (name.w640.webp, made by .github/scripts/make-thumbs.py) when there is one."""
+    key = img.lstrip("/")
+    thumb = re.sub(r"\.(webp|jpe?g|png)$", ".w640.webp", key, flags=re.I)
+    if thumb == key or not os.path.exists(os.path.join(OUT, thumb)): return ""
+    return f' srcset="/{_html.escape(thumb, quote=True)} 640w, /{_html.escape(key, quote=True)} {width}w" sizes="{sizes}"'
 def split_desc(text):
     """Split a map description into its story and labelled facts (Data, Method, Tools), as typed in Pages CMS."""
     text = str(text or "").strip()
@@ -552,7 +575,8 @@ def map_pages():
                   else f"{m['title']} | Md Sabbir Islam" if len(m["title"]) <= 46 else m["title"])
         story, facts = split_desc(m.get("description"))
         about = " ".join(str(m.get("about") or "").split())
-        lead = story or about or tidy_desc(m.get("description")) or f'{m["title"]}, a map by Md Sabbir Islam.'
+        # the facts already have their own list below the map, so the band never repeats them
+        lead = story or about or f'{m["title"]}, a map by Md Sabbir Islam.'
         desc = clip(f'{m["title"]}. A map by Md Sabbir Islam, Bangladesh. {story or about} ' + " ".join(f"{k}: {v}." for k, v in facts))
         same = [o for o in maps if o is not m and set(o.get("tags") or []) & set(tags)]
         others = (same + [o for o in maps if o is not m and o not in same])[:4]
@@ -560,10 +584,10 @@ def map_pages():
         facts_html = "".join(f"<div><dt>{_html.escape(k)}</dt><dd>{_html.escape(v)}</dd></div>" for k, v in rows if v)
         about_html = f'<p class="mapabout__text">{_html.escape(about)}</p>' if about and about != lead else ""
         cards = "".join(
-            f'<article class="pcard"><div class="mat pcard__media" aria-hidden="true"><img src="/{o["image"].lstrip("/")}" width="{ow}" height="{oh}" alt="" loading="lazy"></div>'
+            f'<article class="pcard"><div class="mat pcard__media" aria-hidden="true"><img src="/{o["image"].lstrip("/")}" width="{ow}" height="{oh}"{small_srcset(o["image"], ow, "(max-width: 820px) 92vw, 480px")} alt="" loading="lazy"></div>'
             f'<div class="pcard__top"><h3 class="pcard__title"><a href="/maps/{slug(o["title"])}.html">{_html.escape(o["title"])}</a></h3>'
             f'<span class="shot__year">{_html.escape(str(o.get("year", "")))}</span></div>'
-            f'<p class="pcard__text">{_html.escape(clip(tidy_desc(o.get("description", "")), 110))}</p></article>'
+            + (f'<p class="pcard__text">{_html.escape(clip(split_desc(o.get("description", ""))[0], 140))}</p>' if split_desc(o.get("description", ""))[0] else "") + "</article>"
             for o in others for ow, oh in [image_dims("/" + o["image"].lstrip("/"))])
         data = {"@context": "https://schema.org", "@type": "Map", "name": m["title"], "description": " ".join(filter(None, [lead, about if about != lead else ""] + [f"{k}: {v}." for k, v in facts])),
                 "url": SITE + "maps/" + name + ".html", "author": AUTHOR, "creator": AUTHOR,
@@ -676,7 +700,7 @@ def llms_txt():
     lines += ["", "## Research", ""]
     for r in newest_first(content("research")):
         lines.append(f"- {r.get('title')} ({r.get('year', '')}, {r.get('status') or r.get('type', '')})")
-    lines += ["", "## Contact", "", "- Email: mdsabbirislam820@gmail.com", "- ORCID: https://orcid.org/0009-0001-9474-9287", ""]
+    lines += ["", "## Contact", ""] + ([f"- Email: {EMAIL}"] if EMAIL else []) + ([f"- ORCID: {ORCID}"] if ORCID else []) + [""]
     return "\n".join(lines)
 write("llms.txt", llms_txt())
 # The same pages as a plain list: Google also accepts a .txt sitemap (a backup when the XML one is slow to be read)

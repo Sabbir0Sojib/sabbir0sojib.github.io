@@ -5,7 +5,7 @@
 media:
   input: assets/img
   output: /assets/img
-  extensions: [jpg, jpeg, png, webp, gif, svg]
+  extensions: [jpg, jpeg, png, webp, gif, svg, pdf]
 
 content:
   - name: site

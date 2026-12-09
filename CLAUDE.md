@@ -48,7 +48,8 @@ Plain HTML, CSS and vanilla JavaScript. No framework, no npm build for the live 
 - Band background: `assets/img/terrain.svg`, real contours of the Chittagong Hill Tracts from SRTM (Mapzen Terrain Tiles, AWS Open Data). Rebuild with `pip install numpy matplotlib scipy pillow && python3 .impeccable/terrain.py assets/img/terrain.svg`.
 - `assets/icons.svg`: Phosphor icons (MIT) plus the ORCID logo (Simple Icons, CC0).
 - `assets/vendor/leaflet/`: Leaflet 1.9.4, self-hosted. Fonts self-hosted in `assets/fonts/` (Archivo, Newsreader regular and italic, JetBrains Mono; all SIL OFL).
-- Images: maps in `assets/img/work/`, photos in `assets/img/photos/`, portrait `assets/img/sabbir-portrait.*`. WebP, max 1600 px wide.
+- Images: maps in `assets/img/work/`, photos in `assets/img/photos/`, portrait `assets/img/sabbir-portrait.*`. WebP, max 2400 px. Large images also have a 640 px copy (`name.w640.webp`); `small()` in `site.js` and `small_srcset()` in `build-pages.py` offer it through `srcset`, while the viewer and Open the full image always use the original.
+- The utility bar, footer and llms.txt read the email, ORCID, LinkedIn and GitHub from `content/profile.json` and the footer texts from `content/site.json`; never type them into `build-pages.py`.
 
 ## Content model (`content/*.json`)
 
@@ -61,7 +62,7 @@ Plain HTML, CSS and vanilla JavaScript. No framework, no npm build for the live 
 - `places.json` and `world-places.json`: `name, lat, lng, zoom, fact` (zoom only matters for Satellite Detective).
 - `site.json`: page titles and intros, home section titles (`home_maps_title`, `home_research_title`, `home_projects_title`), `contact_title`, `contact_note`, `footer_tagline`, `footer`.
 
-**Site upkeep workflow** (`.github/workflows/site-upkeep.yml`) runs on every push to `main` that touches `content/`, `assets/`, the generator or the scripts (Pages CMS saves included): it shrinks new JPG/PNG uploads to WebP (max 2400 px, paths rewritten; `sabbir-portrait.jpg` and `share-card.jpg` are kept), rebuilds the pages, the per-map pages in `maps/`, sitemap and robots.txt, pre-renders the content (Google Chrome on the runner), commits the result and requests a Pages build. So uploads can be any size, and pre-rendered content never goes stale.
+**Site upkeep workflow** (`.github/workflows/site-upkeep.yml`) runs on every push to `main` that touches `content/`, `assets/`, the generator or the scripts (Pages CMS saves included): it checks every image in `assets/img` and shrinks JPG/PNG uploads to WebP (max 2400 px, paths rewritten, file names with spaces included; `sabbir-portrait.jpg` and `share-card.jpg` are kept), makes a 640 px copy (`name.w640.webp`, `.github/scripts/make-thumbs.py`) of every image wider than 960 px, rebuilds the pages, the per-map pages in `maps/`, sitemap and robots.txt, pre-renders the content (Google Chrome on the runner), commits the result and requests a Pages build. So uploads can be any size, and pre-rendered content never goes stale.
 
 Image paths in JSON start with `/assets/img/...` (Pages CMS writes them this way).
 
@@ -69,17 +70,11 @@ Image paths in JSON start with `/assets/img/...` (Pages CMS writes them this way
 
 - Owner edits at https://app.pagescms.org (sign in with GitHub). Config: `.pages.yml`.
 - **When you add a content field, add it to `.pages.yml` too.** Quote any label containing a comma or parentheses.
-- Validate `.pages.yml` against the real Pages CMS schema before pushing:
+- Validate `.pages.yml` against the Pages CMS schema before pushing. Upstream moved its schema into the app (`src/shared/configuration-schema.ts`, no longer runnable on its own), so the last standalone copy is kept in `.impeccable/pagescms/` (MIT, from github.com/pagescms/pagescms):
   ```bash
   mkdir -p /tmp/pcv && cd /tmp/pcv
-  curl -sS https://raw.githubusercontent.com/pagescms/pagescms/main/lib/config-schema.ts -o config-schema.ts
-  sed -i 's#import { fieldTypes } from "@/fields/registry";#const fieldTypes = new Set(["boolean","code","date","file","image","number","reference","rich-text","select","string","text","uuid"]);#' config-schema.ts
   npm init -y >/dev/null && npm i -s zod@3 yaml tsx
-  cat > check.ts <<'EOF'
-  import YAML from "yaml"; import { readFileSync } from "fs"; import { ConfigSchema } from "./config-schema";
-  const r = ConfigSchema.safeParse(YAML.parse(readFileSync(process.argv[2], "utf8")));
-  console.log(r.success ? "VALID" : JSON.stringify(r.error.issues, null, 1));
-  EOF
+  cp /path/to/repo/.impeccable/pagescms/*.ts .
   npx tsx check.ts /path/to/repo/.pages.yml
   ```
 

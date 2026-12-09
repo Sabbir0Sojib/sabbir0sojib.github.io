@@ -144,12 +144,11 @@
       maxZoom: 15, attribution: "Sentinel-2 cloudless 2020 by EOX | Boundaries: BBS, OCHA, Natural Earth"
     });
     var loaded = 0, failed = 0, switched = false;
-    esri.on("tileload", function () { loaded++; el.loading.hidden = true; });
+    esri.on("tileload", function () { loaded++; });
     esri.on("tileerror", function () {
       failed++;
       if (!switched && failed >= 6 && loaded === 0) { switched = true; map.removeLayer(esri); eox.addTo(map); }
     });
-    eox.on("tileload", function () { el.loading.hidden = true; });
     esri.addTo(map);
 
     // Outlines: Bangladesh and its neighbours, or every country for the World levels.
@@ -163,7 +162,6 @@
             : { color: "#FFFFFF", weight: 1, opacity: 0.55, fill: false };
         }
       }).addTo(outlines.bd);
-      el.loading.hidden = true;
     }).catch(function () {});
     var worldLoaded = false;
     function loadWorldOutlines() {
@@ -181,14 +179,19 @@
     var answerLayer = L.layerGroup().addTo(map);
     var level = LEVELS[0], region = "bd", queue = [], round = 0, total = 0, guess = null, guessMarker = null, phase = "ask", history = [];
     var view = function () { return REGIONS[region].view; };
+    // Map moves glide, unless the visitor asked for less motion
+    var calm = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    function fly(bounds, opts) { if (calm) map.fitBounds(bounds, { padding: opts.padding, maxZoom: opts.maxZoom, animate: false }); else map.flyToBounds(bounds, opts); }
+    var mapLabel = { bd: "Unlabeled satellite map of Bangladesh", world: "Unlabeled satellite map of the world" };
+    var focusMapNext = false; // after Next or Play again, keyboard focus goes back to the map
 
     /* region switch and level picker */
     el.levels.innerHTML =
-      '<div class="regions" role="radiogroup" aria-label="Region">' + Object.keys(REGIONS).map(function (k) {
-        return '<button class="region" type="button" role="radio" aria-checked="false" data-region="' + k + '">' + REGIONS[k].label + "</button>";
+      '<div class="regions" role="group" aria-label="Region">' + Object.keys(REGIONS).map(function (k) {
+        return '<button class="region" type="button" aria-pressed="false" data-region="' + k + '">' + REGIONS[k].label + "</button>";
       }).join("") + "</div>" +
-      '<div class="lvls" role="radiogroup" aria-label="Level">' + LEVELS.map(function (lv) {
-        return '<button class="lvl" type="button" role="radio" aria-checked="false" data-level="' + lv.id + '" data-in="' + lv.region + '">' +
+      '<div class="lvls" role="group" aria-label="Level">' + LEVELS.map(function (lv) {
+        return '<button class="lvl" type="button" aria-pressed="false" data-level="' + lv.id + '" data-in="' + lv.region + '">' +
           '<span class="lvl__name">' + lv.label + '</span><span class="lvl__sub">' + lv.sub + "</span></button>";
       }).join("") + "</div>";
     var lvlBtns = Array.prototype.slice.call(el.levels.querySelectorAll(".lvl"));
@@ -210,19 +213,20 @@
       region = r;
       Object.keys(outlines).forEach(function (k) { if (k === r) outlines[k].addTo(map); else map.removeLayer(outlines[k]); });
       if (r === "world") loadWorldOutlines();
+      document.getElementById("game-map").setAttribute("aria-label", mapLabel[r] + ". Click or tap to drop a pin. With the keyboard, arrow keys move the map and Enter drops a pin in the centre.");
       map.setMinZoom(REGIONS[r].minZoom);
       map.setMaxBounds(REGIONS[r].max);
     }
     function markLevel() {
       regBtns.forEach(function (b) {
         var on = b.getAttribute("data-region") === region;
-        b.setAttribute("aria-checked", on ? "true" : "false");
+        b.setAttribute("aria-pressed", on ? "true" : "false");
         b.classList.toggle("is-on", on);
       });
       lvlBtns.forEach(function (b) {
         var on = b.getAttribute("data-level") === level.id;
         b.hidden = b.getAttribute("data-in") !== region;
-        b.setAttribute("aria-checked", on ? "true" : "false");
+        b.setAttribute("aria-pressed", on ? "true" : "false");
         b.classList.toggle("is-on", on);
       });
     }
@@ -249,6 +253,7 @@
       var id = ++gameId; // a slower level that finishes loading after the player picked another is ignored
       setRegion(level.region);
       markLevel();
+      show("loading"); // hides the old question so it cannot be answered while the new level loads
       el.loading.hidden = false;
       el.loading.textContent = "Loading " + level.sub.toLowerCase() + "…";
       loadLevel(level).then(function (items) {
@@ -271,7 +276,8 @@
       el.place.textContent = q.name;
       el.hint.textContent = q.hint;
       show("ask"); drawDots();
-      map.flyToBounds(view(), { padding: [6, 6], duration: 0.7 });
+      fly(view(), { padding: [6, 6], duration: 0.7 });
+      if (focusMapNext) { focusMapNext = false; document.getElementById("game-map").focus({ preventScroll: true }); }
     }
     function placeGuess(latlng) {
       if (phase !== "ask") return;
@@ -299,7 +305,7 @@
       history.push({ name: q.name, km: km, pts: pts, inside: inside, guess: guess, q: q });
 
       var bounds = q.feature ? L.geoJSON(q.feature).getBounds().extend(guess) : L.latLngBounds([guess, q.at]);
-      map.flyToBounds(bounds.pad(0.5), { maxZoom: level.id === "hard" ? 11 : REGIONS[region].zoomIn, duration: 0.9 });
+      fly(bounds.pad(0.5), { maxZoom: level.id === "hard" ? 11 : REGIONS[region].zoomIn, duration: 0.9 });
 
       el.verdict.innerHTML = inside ? "Right inside <b>" + esc(q.name) + "</b>"
         : '<span class="game__km">' + (km < 1 ? "Less than 1" : Math.round(km).toLocaleString()) + " km</span> from " + esc(q.name);
@@ -310,9 +316,10 @@
       round++;
       show("result"); drawDots();
       el.next.focus({ preventScroll: true });
-      if (window.matchMedia("(max-width: 900px)").matches) root.querySelector(".game__panel").scrollIntoView({ block: "nearest", behavior: "smooth" });
+      if (window.matchMedia("(max-width: 900px)").matches) root.querySelector(".game__panel").scrollIntoView({ block: "nearest", behavior: calm ? "auto" : "smooth" });
     }
     function finish() {
+      focusMapNext = false;
       var best = getBest(level.id), isBest = total > best;
       if (isBest) setBest(level.id, total);
       el.endlevel.textContent = REGIONS[region].label + ": " + level.label + ", " + level.sub.toLowerCase();
@@ -330,7 +337,7 @@
         L.marker(h.guess, { icon: pinIcon("gpin--guess"), interactive: false }).addTo(answerLayer)
           .bindTooltip(esc(h.name), { permanent: true, direction: "right", offset: [10, 0], className: "gtip" });
       });
-      map.flyToBounds(view(), { padding: [6, 6], duration: 0.9 });
+      fly(view(), { padding: [6, 6], duration: 0.9 });
       show("end"); drawDots();
       el.again.focus({ preventScroll: true });
     }
@@ -341,8 +348,8 @@
     });
     el.lock.addEventListener("click", lockIn);
     el.lockFloat.addEventListener("click", lockIn);
-    el.next.addEventListener("click", nextRound);
-    el.again.addEventListener("click", function () { newGame(); });
+    el.next.addEventListener("click", function () { focusMapNext = true; nextRound(); });
+    el.again.addEventListener("click", function () { focusMapNext = true; newGame(); });
 
     root.__refit = function () { map.invalidateSize(); if (phase === "ask") map.fitBounds(view(), { padding: [6, 6] }); };
     // Refit whenever the map box changes size (window resized, moved to another screen, phone rotated).

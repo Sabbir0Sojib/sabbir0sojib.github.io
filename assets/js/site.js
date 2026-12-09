@@ -18,8 +18,16 @@
       toggle.setAttribute("aria-expanded", on ? "true" : "false");
       toggle.setAttribute("aria-label", on ? "Close menu" : "Open menu");
     };
-    toggle.addEventListener("click", function () { setOpen(!head.classList.contains("is-open")); });
-    document.addEventListener("keydown", function (e) { if (e.key === "Escape") setOpen(false); });
+    toggle.addEventListener("click", function () {
+      var on = !head.classList.contains("is-open");
+      setOpen(on);
+      if (on) { var first = head.querySelector(".nav a"); if (first) first.focus(); } // keyboard users land in the menu
+    });
+    document.addEventListener("keydown", function (e) {
+      if (e.key !== "Escape" || !head.classList.contains("is-open")) return;
+      setOpen(false);
+      toggle.focus(); // back to the Menu button, not lost on a hidden link
+    });
     document.addEventListener("click", function (e) { if (!head.contains(e.target)) setOpen(false); });
   }
   var OWNER = "Islam, M.S.";
@@ -90,7 +98,7 @@
         '<div class="hero__actions"><a class="pill" href="maps.html">See all maps</a>' +
           '<a class="btn btn--ghost" href="research.html">Read all research</a></div>' +
       "</div>" +
-      (p.photo ? '<figure class="hero__photo"><img src="' + esc(src(p.photo)) + '" width="640" height="800" fetchpriority="high" alt="' + esc(p.photo_alt) + '">' +
+      (p.photo ? '<figure class="hero__photo"><img src="' + esc(src(p.photo)) + '"' + dims(p.photo) + ' fetchpriority="high" alt="' + esc(p.photo_alt) + '">' +
         (p.photo_caption ? '<figcaption class="hero__caption">' + esc(p.photo_caption) + "</figcaption>" : "") + "</figure>" : "") +
       "</div>";
   }
@@ -161,7 +169,7 @@
     el.innerHTML = maps.map(function (m, i) {
       return '<figure class="shot">' +
         '<button class="mat shot__btn" type="button" data-lightbox="h' + i + '" aria-label="Open ' + esc(m.title) + ' full size">' +
-        '<img src="' + esc(src(m.image)) + '"' + dims(m.image) + ' alt="' + esc(m.image_alt || m.title + ", map by Md Sabbir Islam") + '" loading="lazy">' +
+        '<img src="' + esc(src(m.image)) + '"' + dims(m.image) + small(m.image, i === 0 ? "(max-width: 820px) 92vw, 640px" : "(max-width: 820px) 92vw, 420px") + ' alt="' + esc(m.image_alt || m.title + ", map by Md Sabbir Islam") + '" loading="lazy">' +
         '<span class="shot__zoom" aria-hidden="true">' + icon("expand") + "View full size</span></button>" +
         '<figcaption><p class="shot__top"><span class="shot__title">' + mapLink(m) + '</span><span class="shot__year">' + esc(m.year) + "</span></p>" +
         '<p class="shot__meta visually-hidden">' + esc(tidyDesc(m.description)) + "</p></figcaption></figure>";
@@ -185,7 +193,7 @@
     el.innerHTML = newestFirst(all).slice(0, 4).map(function (p) {
       var tools = String(p.tools || "").split(",").map(function (t) { return t.trim(); }).filter(Boolean).join(", ");
       var media = p.image
-        ? '<img src="' + esc(src(p.image)) + '"' + dims(p.image) + ' alt="" loading="lazy">'
+        ? '<img src="' + esc(src(p.image)) + '"' + dims(p.image) + small(p.image, "(max-width: 820px) 92vw, 480px") + ' alt="" loading="lazy">'
         : '<span class="proj__tile">' + icon("github") + '<span class="proj__tile-name">' + esc(p.title) + "</span></span>";
       return '<article class="pcard"><div class="mat pcard__media' + (p.image ? "" : " mat--tile") + '" aria-hidden="true">' + media + "</div>" +
         '<div class="pcard__top"><h3 class="pcard__title"><a href="' + esc(safeUrl(p.repo)) + '" target="_blank" rel="noopener">' + esc(p.title) + "</a></h3>" +
@@ -216,7 +224,7 @@
           var actions = pdf ? '<p class="pub__actions"><a class="link" href="' + pdf + '" target="_blank" rel="noopener">Open PDF' + icon("arrow") + "</a>" +
             '<a class="link" href="' + pdf + '" download>Download PDF</a></p>' : "";
           var poster = r.poster ? '<figure class="shot pub__poster"><button class="mat shot__btn" type="button" data-lightbox="r' + g[0] + i + '" aria-label="Open the poster for ' + esc(r.title) + ' full size">' +
-            '<img src="' + esc(src(r.poster)) + '"' + dims(r.poster) + ' alt="Poster: ' + esc(r.title) + '" loading="lazy">' +
+            '<img src="' + esc(src(r.poster)) + '"' + dims(r.poster) + small(r.poster, "(max-width: 640px) 180px, 160px") + ' alt="Poster: ' + esc(r.title) + '" loading="lazy">' +
             '<span class="shot__zoom" aria-hidden="true">' + icon("expand") + "View</span></button>" +
             '<figcaption hidden><span class="shot__title">' + esc(r.title) + '</span><span class="shot__meta">' + esc(r.venue || "") + "</span></figcaption></figure>" : "";
           return '<li class="pub' + (poster ? " pub--poster" : "") + '">' +
@@ -239,7 +247,7 @@
     el.innerHTML = items.map(function (p) {
       var tools = String(p.tools || "").split(",").map(function (t) { return t.trim(); }).filter(Boolean).join(", ");
       var media = p.image
-        ? '<img src="' + esc(src(p.image)) + '"' + dims(p.image) + ' alt="' + esc(p.image_alt || p.title) + '" loading="lazy">'
+        ? '<img src="' + esc(src(p.image)) + '"' + dims(p.image) + small(p.image, "(max-width: 820px) 92vw, 460px") + ' alt="' + esc(p.image_alt || p.title) + '" loading="lazy">'
         : '<span class="proj__tile">' + icon("github") + '<span class="proj__tile-name">' + esc(p.title) + "</span></span>";
       return '<article class="proj">' +
         '<a class="mat proj__media' + (p.image ? "" : " mat--tile") + '" href="' + esc(safeUrl(p.repo)) + '" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">' + media + "</a>" +
@@ -288,7 +296,7 @@
       var code = p.code ? '<a class="link" href="' + esc(safeUrl(p.code)) + '" target="_blank" rel="noopener">View code' + icon("arrow") + "</a>" : "";
       return '<figure class="shot" data-cat="' + esc(tagsOf(p).map(tagKey).join("|")) + '">' +
         '<button class="mat shot__btn" type="button" data-lightbox="p' + i + '" aria-label="Open ' + esc(p.title) + ' full size">' +
-        '<img src="' + esc(src(p.image)) + '"' + dims(p.image) + ' alt="' + esc(p.image_alt || p.title + ", map by Md Sabbir Islam") + '" loading="lazy">' +
+        '<img src="' + esc(src(p.image)) + '"' + dims(p.image) + small(p.image, "(max-width: 820px) 92vw, 640px") + ' alt="' + esc(p.image_alt || p.title + ", map by Md Sabbir Islam") + '" loading="lazy">' +
         '<span class="shot__zoom" aria-hidden="true">' + icon("expand") + "View full size</span></button>" +
         '<figcaption><p class="shot__top"><span class="shot__title">' + mapLink(p) + '</span><span class="shot__year">' + esc(p.year) + "</span></p>" +
         '<p class="shot__meta">' + esc(tidyDesc(p.description)) + "</p>" + code + "</figcaption></figure>";
@@ -327,7 +335,7 @@
           var i = n++;
           var pos = { top: "50% 15%", bottom: "50% 85%" }[g.focus] || "";
           return '<figure class="shot album__item"><button class="shot__btn" type="button" data-lightbox="g' + i + '" aria-label="Open photo: ' + esc(g.title || grp.name) + '">' +
-            '<img src="' + esc(src(g.image)) + '"' + dims(g.image) + ' alt="' + esc(g.alt || g.title) + '" loading="lazy"' + (pos ? ' style="object-position:' + pos + '"' : "") + ">" +
+            '<img src="' + esc(src(g.image)) + '"' + dims(g.image) + small(g.image, "(max-width: 820px) 92vw, 560px") + ' alt="' + esc(g.alt || g.title) + '" loading="lazy"' + (pos ? ' style="object-position:' + pos + '"' : "") + ">" +
             '<span class="shot__zoom" aria-hidden="true">' + icon("expand") + "View</span></button>" +
             '<figcaption hidden><span class="shot__title">' + esc(g.title || grp.name) + '</span> <span class="shot__meta">' + esc(g.caption) + "</span></figcaption></figure>";
         }).join("") + "</div></section>";
@@ -369,6 +377,15 @@
   function dims(path) {
     var d = SIZES[String(path || "").replace(/^\//, "")];
     return d ? ' width="' + d[0] + '" height="' + d[1] + '"' : "";
+  }
+  // Large images have a 640 px copy (name.w640.webp, made by the upkeep workflow); offer both and let the
+  // browser pick by the shown size. The viewer and "Open the full image" always use the original.
+  function small(path, sizes) {
+    var key = String(path || "").replace(/^\//, ""), thumb = key.replace(/\.(webp|jpe?g|png)$/i, ".w640.webp");
+    var full = SIZES[key];
+    if (!full || thumb === key || !SIZES[thumb]) return "";
+    var lead = String(path).charAt(0) === "/" ? "/" : "";
+    return ' srcset="' + esc(lead + thumb) + " 640w, " + esc(src(path)) + " " + full[0] + 'w" sizes="' + sizes + '"';
   }
   var sizesReady = fetch(ROOT + "assets/data/image-sizes.json?v=" + VER).then(function (r) { return r.ok ? r.json() : {}; })
     .catch(function () { return {}; }).then(function (s) { SIZES = s || {}; });
@@ -459,7 +476,7 @@
       });
     });
     var startTopic = new URLSearchParams(location.search).get("topic");
-    chips.forEach(function (c) { if (startTopic && c.getAttribute("data-filter") === startTopic) c.click(); });
+    chips.forEach(function (c) { if (startTopic && c.getAttribute("data-filter") === startTopic.toLowerCase()) c.click(); });
 
     initLightbox();
     initWall();
@@ -558,7 +575,7 @@
       var t = list[current];
       var s = t.querySelector("img");
       var fig = t.closest("figure");
-      img.src = s.currentSrc || s.src;
+      img.src = s.src; // the full image, not a smaller copy the page may have shown
       img.alt = s.alt;
       title.textContent = fig.querySelector(".shot__title").textContent;
       meta.textContent = fig.querySelector(".shot__meta").textContent;

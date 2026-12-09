@@ -28,7 +28,7 @@
     "tags": [
       "Water"
     ],
-    "description": "Data Source: World Bank & IMF, Global Shipping Traffic Density (AIS)\nMethod: Log-scaled density classification\nTools: Python (rasterio, geopandas, matplotlib)",
+    "description": "Where ships travel in the Bay of Bengal: shipping traffic density from 2015 to 2021.\nData Source: World Bank & IMF, Global Shipping Traffic Density (AIS)\nMethod: Log-scaled density classification\nTools: Python (rasterio, geopandas, matplotlib)",
     "image": "/assets/img/work/bay-of-bengal-maritime-traffic-density.webp",
     "image_alt": "Map of ship traffic density in the Bay of Bengal from AIS data, 2015 to 2021, showing routes to Chattogram, Mongla and Payra ports"
   },
@@ -50,7 +50,7 @@
     "tags": [
       "Land and terrain"
     ],
-    "description": "Data Source: University of Maryland, Hansen Global Forest Change v1.13\nMethod: Annual loss year classification (30 m, canopy ≥30% forest baseline)",
+    "description": "Where tree cover was lost in the hill and coastal districts of Chattogram Division from 2001 to 2025, by year of loss.\nData Source: University of Maryland, Hansen Global Forest Change v1.13\nMethod: Annual loss year classification (30 m, canopy ≥30% forest baseline)",
     "image": "/assets/img/work/southeastern-bangladesh-tree-cover-loss-2001-2025.webp",
     "image_alt": "Map of tree cover loss from 2001 to 2025 across Khagrachhari, Rangamati, Bandarban, Chattogram and Cox's Bazar, with loss coloured by year from yellow to dark red over green remaining forest."
   },
@@ -61,7 +61,7 @@
     "tags": [
       "Land and terrain"
     ],
-    "description": "Bandarban, Rangamati, Khagrachhari, Chittagong and Cox's Bazar. ALOS World 3D 30 m DEM.",
+    "description": "Bandarban, Rangamati, Khagrachhari, Chattogram and Cox's Bazar. ALOS World 3D 30 m DEM.",
     "image": "/assets/img/work/elevation-southeast-bangladesh.webp",
     "image_alt": "Hillshaded elevation map of the Chittagong Hill Tracts and coastal southeast Bangladesh"
   },
@@ -114,7 +114,7 @@
     "tags": [
       "Hazards and climate"
     ],
-    "description": "12 major storm tracks from 1970 to 2024 turned into a severity-weighted exposure corridor. Tools: geopandas, scipy, matplotlib",
+    "description": "12 major storm tracks from 1970 to 2024 turned into a severity-weighted exposure corridor. Tools: Python (geopandas, scipy, matplotlib)",
     "image": "/assets/img/work/cyclone-tracks-bangladesh.webp",
     "image_alt": "Map of Bangladesh showing 12 historical cyclone tracks from 1970 to 2024 over a coloured exposure corridor"
   },
@@ -233,9 +233,12 @@
     "title": "Monsoon Sediment Plume of the GBM Delta",
     "year": "2003-2025",
     "date": "2026-11-02",
-    "description": "Data Source: MODIS,  Sentinel-2, JRC Global Surface Water\nMethod: Satellite-derived suspended sediment (Nechad algorithm)\nTools: Python (Microsoft Planetary Computer, Kaggle), QGIS",
+    "description": "How far the monsoon carries river sediment from the Ganges-Brahmaputra-Meghna (GBM) delta into the Bay of Bengal, 2003 to 2025.\nData Source: MODIS, Sentinel-2, JRC Global Surface Water\nMethod: Satellite-derived suspended sediment (Nechad algorithm)\nTools: Python (Microsoft Planetary Computer, Kaggle), QGIS",
     "image": "/assets/img/work/ganges-brahmaputra-meghna-delta-monsoon-sediment-plume.webp",
-    "image_alt": "Satellite map of the monsoon sediment plume spreading from the Ganges-Brahmaputra-Meghna delta into the Bay of Bengal, with high sediment in red near the coast fading to blue offshore."
+    "image_alt": "Satellite map of the monsoon sediment plume spreading from the Ganges-Brahmaputra-Meghna delta into the Bay of Bengal, with high sediment in red near the coast fading to blue offshore.",
+    "tags": [
+      "Water"
+    ]
   },
   {
     "title": "Bangladesh Railway Intercity Network and Travel Time from Dhaka",
@@ -244,7 +247,7 @@
     "tags": [
       "Creative"
     ],
-    "description": "Data Source: OpenStreetMap, Bangladesh Railway intercity timetable\nMethod: Octilinear schematic network design\nTools: Python (PyQGIS), QGIS",
+    "description": "Schematic map of the Bangladesh Railway intercity network, with the travel time from Dhaka to every station.\nData Source: OpenStreetMap, Bangladesh Railway intercity timetable\nMethod: Octilinear schematic network design\nTools: Python (PyQGIS), QGIS",
     "image": "/assets/img/work/bangladesh-railway-intercity-network-travel-time-from-dhaka.webp",
     "image_alt": "Schematic map of the Bangladesh Railway intercity network, with each line coloured and every station labelled with its travel time from Dhaka (Kamalapur)."
   },

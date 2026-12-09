@@ -54,6 +54,11 @@
   ],
   "experience": [
     {
+      "when": "2026",
+      "title": "B.Sc. (Honours) in Geography and Environment",
+      "detail": "Pabna University of Science and Technology. CGPA 3.56 / 4.00 across seven semesters; coursework completed, final result awaited."
+    },
+    {
       "when": "2025 to present",
       "title": "Undergraduate Thesis Researcher",
       "detail": "Geospatial Lab of Environment and Disaster, Pabna University of Science and Technology. Supervised by D. Eng. Md Rahedul Islam, Professor."
@@ -62,11 +67,6 @@
       "when": "2025",
       "title": "Field Data Collector, CH4Rice Project",
       "detail": "In collaboration with the JAXA Earth Observation Research Center and the Institute of Industrial Science, University of Tokyo."
-    },
-    {
-      "when": "2026",
-      "title": "B.Sc. (Honours) in Geography and Environment",
-      "detail": "Pabna University of Science and Technology. CGPA 3.56 / 4.00 across seven semesters; coursework completed, final result awaited."
     }
   ],
   "skills": [

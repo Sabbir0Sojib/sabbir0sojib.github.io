@@ -1,6 +1,6 @@
 # Runs after every change to the site's content, images, styles or scripts on main
 # (for example a save in Pages CMS). It:
-#   1. shrinks newly uploaded images (JPG/PNG to WebP, max 2400 px) and fixes their links,
+#   1. shrinks newly uploaded images (JPG/PNG to WebP, max 2400 px), fixes their links and makes 640 px copies of large images,
 #   2. rebuilds the page shells, sitemap.xml and robots.txt (.impeccable/build-pages.py),
 #   3. pre-renders the content into the HTML so search engines see it (.github/scripts/prerender.mjs),
 # then commits the result and republishes the site.
@@ -49,18 +49,16 @@ jobs:
           pip install --quiet pillow
           npm install --silent --no-save --prefix .github/scripts playwright-core@1.56.1
 
-      - name: Shrink new or changed images
-        env:
-          BEFORE: ${{ github.event.before }}
+      # Every image is checked on every run (about 60 files, a few seconds): when saves come quickly, GitHub can
+      # skip a waiting run, and an upload from that save would otherwise stay full size.
+      - name: Shrink images
         run: |
-          if [ -n "$BEFORE" ] && git cat-file -e "$BEFORE" 2>/dev/null; then
-            git -c core.quotePath=false diff --name-only --diff-filter=AMR "$BEFORE" HEAD -- assets/img > files.txt
-          else
-            find assets/img -type f > files.txt
-          fi
-          cat files.txt
+          find assets/img -type f > files.txt
           xargs -d '\n' python .github/scripts/shrink-images.py < files.txt
           rm files.txt
+
+      - name: Make small copies of large images
+        run: python .github/scripts/make-thumbs.py
 
       - name: Rebuild pages, sitemap and robots.txt
         run: python .impeccable/build-pages.py
