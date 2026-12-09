@@ -36,7 +36,7 @@
 ## Research
 
 - Characterization of Urban Trees with Deep Learning Techniques in Pabna Municipality (2026, Under review)
-- Spatio-temporal Patterns of Lightning Events and Associated Casualties in Bangladesh: Linkages with Land Use and Land Cover (2026, Under review)
+- Spatio-temporal Analysis of Lightning Hazard and Human Exposure in Bangladesh from 2015 to 2025 (2026, Under review)
 - Impact of Armed Conflict on Ambient Air Quality: A Multi-Pollutant Spatiotemporal Analysis Across Iranian Provinces, 2022 to 2026 (2026, Presented)
 - Urban Tree Cover Detection Using UAV, Remote Sensing and Deep Learning (2026, Poster presented)
 - CH4Rice Project (2025, field)

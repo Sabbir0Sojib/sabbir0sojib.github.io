@@ -292,7 +292,7 @@ write("index.html", page("index.html","Md Sabbir Islam | GIS and Remote Sensing 
 
 {LIGHTBOX}""", extra_head=person_jsonld()))
 
-write("research.html", page("research.html","GIS and Remote Sensing Research and Publications | Md Sabbir Islam","Research by Md Sabbir Islam: urban tree mapping with UAV imagery and deep learning, lightning and land cover in Bangladesh, and air quality in Iran.", f"""    <div class="band">
+write("research.html", page("research.html","GIS and Remote Sensing Research and Publications | Md Sabbir Islam","Research by Md Sabbir Islam: urban tree mapping with UAV imagery and deep learning, lightning hazard and human exposure in Bangladesh, and air quality in Iran.", f"""    <div class="band">
       <div class="wrap">
         <header class="page-head">
           <h1 class="page-head__title" data-site="research_title">Research</h1>

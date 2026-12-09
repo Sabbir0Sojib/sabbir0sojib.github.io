@@ -69,6 +69,7 @@ History of how this site was built, what was tried and why things are the way th
 63. **New project: UAV Mapper** (github.com/Sabbir0Sojib/UAV-Mapper, v2.3.0, 2026-12-05): drone photos to orthomosaics, elevation models, point clouds and QA reports with OpenDroneMap on free Kaggle and Colab GPUs, RGB and multispectral. Text taken from the repository README; no preview image yet (GitHub tile).
 64. **Covers for projects without an image.** The owner found the empty beige GitHub tile bare (UAV Mapper). Projects without a preview image (UAV Mapper, Pabna Urban Forest, CVI-HazardFusion, Landsat 8 Harmonic Modeling) now get a forest-green cover with the terrain contours, a small GitHub mark and the project name in white serif (`.mat--tile`, `.proj__tile-name`), on Home and on Projects. An uploaded preview image still replaces it.
 65. **Award: PlanSpire 2.0.** 1st place, National GIS Competition, Department of Urban and Regional Planning, PUST (27 to 28 November 2026, World Town Planning Day; first entered as 2025 by mistake, corrected at the owner's word), from the owner's LinkedIn post; first in Awards. The Person structured data now lists every award (`award`). A SUST conference talk is coming (presenting 2026-12-10); details not yet sent.
+66. **Lightning paper renamed.** Now "Spatio-temporal Analysis of Lightning Hazard and Human Exposure in Bangladesh from 2015 to 2025" (Ali, M.Y., Islam, M.S., and Islam, M.R.), still under review; the Research page description says lightning hazard and human exposure.
 
 ## Open items
 
