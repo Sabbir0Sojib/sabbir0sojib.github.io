@@ -1,7 +1,7 @@
 # Page generator for sabbir0sojib.github.io. Run: python3 .impeccable/build-pages.py
 import os, re, glob, datetime, json, html as _html
 OUT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))   # the repository folder
-VER = "20261209a"   # bump to force browsers to load new CSS/JS
+VER = "20261210a"   # bump to force browsers to load new CSS/JS
 NAV = [("index.html","Profile"),("research.html","Research"),("projects.html","Projects"),("maps.html","Maps"),("gallery.html","Gallery"),("fun.html","Fun")]
 CUR = ' aria-current="page"'
 SITE = "https://sabbir0sojib.github.io/"
@@ -432,7 +432,7 @@ fun = f"""    <div class="band">
         </aside>
 
         <div class="game__map">
-          <div id="game-map" tabindex="0" aria-label="Unlabeled satellite map of Bangladesh. Click or tap to drop a pin. With the keyboard, arrow keys move the map and Enter drops a pin in the centre."></div>
+          <div id="game-map" tabindex="0" aria-label="Unlabeled satellite map of Bangladesh. Click or tap to drop a pin. With the keyboard, arrow keys move the map and Enter drops a pin in the center."></div>
           <p class="game__loading" data-loading>Loading map…</p>
           <div class="game__float" data-float hidden>
             <button class="btn btn--primary" type="button" data-lock-float disabled>Lock in guess</button>

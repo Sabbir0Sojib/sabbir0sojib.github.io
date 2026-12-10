@@ -64,7 +64,7 @@
   function rating(total, region) {
     if (region === "world") {
       if (total >= 4200) return "World explorer. You could fly without a map.";
-      if (total >= 3200) return "Well travelled. Very close on most places.";
+      if (total >= 3200) return "Well traveled. Very close on most places.";
       if (total >= 2200) return "Good sense of the globe.";
       if (total >= 1200) return "Getting there. Try another round.";
       return "Time to spin the globe.";
@@ -213,7 +213,7 @@
       region = r;
       Object.keys(outlines).forEach(function (k) { if (k === r) outlines[k].addTo(map); else map.removeLayer(outlines[k]); });
       if (r === "world") loadWorldOutlines();
-      document.getElementById("game-map").setAttribute("aria-label", mapLabel[r] + ". Click or tap to drop a pin. With the keyboard, arrow keys move the map and Enter drops a pin in the centre.");
+      document.getElementById("game-map").setAttribute("aria-label", mapLabel[r] + ". Click or tap to drop a pin. With the keyboard, arrow keys move the map and Enter drops a pin in the center.");
       map.setMinZoom(REGIONS[r].minZoom);
       map.setMaxBounds(REGIONS[r].max);
     }

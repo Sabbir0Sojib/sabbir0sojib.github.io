@@ -12,6 +12,7 @@ Plain HTML, CSS and vanilla JavaScript. No framework, no npm build for the live 
 ## Owner preferences (always follow)
 
 - **Never use em dash or en dash characters** anywhere: site text, content, commit messages, chat replies. Use commas, periods or hyphens.
+- **American spelling** in all visible text (color, center, modeling, organizer, kilometer), chosen 2026-12-10 because he is applying to American universities. Keep official names as they are (B.Sc. (Honours), paper titles, file names).
 - Current look (his choice, 2026-09-25, after the Overlake School site he pointed to): deep forest-green utility bar, header, page bands and footer; light paper content (warm cream until 2026-11-25, then a faintly green off-white at his request); serif headings; yellow only for actions. Earlier he rejected a GIS-workspace layout, a dark hero slideshow, a green "Monsoon" panel theme and a full-page scroll story. Do not reintroduce those, and do not drop the green bands without asking. (2026-10-11: at the owner's request, after a Taste audit, the Home contact section moved from a green band onto the paper page; the green blocks are the header and hero at the top and the footer.)
 - Every piece of content must stay **editable in Pages CMS** (see below). Never hardcode new content in HTML or JS.
 - Projects, maps and research are shown **newest first by date**.

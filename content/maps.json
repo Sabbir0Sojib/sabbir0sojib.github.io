@@ -19,7 +19,7 @@
     ],
     "description": "Mean density of structures per km² in each camp of the Kutupalong-Balukhali refugee camp complex, Cox's Bazar, Bangladesh. Structures include shelters, latrines, clinics and learning centers, not population. Data: OpenStreetMap. Tools: QGIS.",
     "image": "/assets/img/work/kutupalong-balukhali-refugee-camp-structure-density.webp",
-    "image_alt": "Map of the Kutupalong-Balukhali refugee camps in Cox's Bazar, each camp shaded by structures per square kilometre, densest in Camps 3, 6, 15 and 18"
+    "image_alt": "Map of the Kutupalong-Balukhali refugee camps in Cox's Bazar, each camp shaded by structures per square kilometer, densest in Camps 3, 6, 15 and 18"
   },
   {
     "title": "Maritime Traffic Density in the Bay of Bengal (2015-2021)",
@@ -39,9 +39,9 @@
     "tags": [
       "Land and terrain"
     ],
-    "description": "True-colour satellite view of the Sundarbans mangrove forest, where tidal channels carry sediment into the Bay of Bengal. Data: ESA Copernicus Sentinel-2 (Level-2A) from Microsoft Planetary Computer.",
+    "description": "True-color satellite view of the Sundarbans mangrove forest, where tidal channels carry sediment into the Bay of Bengal. Data: ESA Copernicus Sentinel-2 (Level-2A) from Microsoft Planetary Computer.",
     "image": "/assets/img/work/sundarbans-sentinel-2-true-colour.webp",
-    "image_alt": "Sentinel-2 true-colour image of the Sundarbans mangrove forest and its tidal channels meeting the Bay of Bengal"
+    "image_alt": "Sentinel-2 true-color image of the Sundarbans mangrove forest and its tidal channels meeting the Bay of Bengal"
   },
   {
     "title": "Tree Cover Loss in Southeastern Bangladesh (2001-2025)",
@@ -52,7 +52,7 @@
     ],
     "description": "Where tree cover was lost in the hill and coastal districts of Chattogram Division from 2001 to 2025, by year of loss.\nData Source: University of Maryland, Hansen Global Forest Change v1.13\nMethod: Annual loss year classification (30 m, canopy ≥30% forest baseline)",
     "image": "/assets/img/work/southeastern-bangladesh-tree-cover-loss-2001-2025.webp",
-    "image_alt": "Map of tree cover loss from 2001 to 2025 across Khagrachhari, Rangamati, Bandarban, Chattogram and Cox's Bazar, with loss coloured by year from yellow to dark red over green remaining forest."
+    "image_alt": "Map of tree cover loss from 2001 to 2025 across Khagrachhari, Rangamati, Bandarban, Chattogram and Cox's Bazar, with loss colored by year from yellow to dark red over green remaining forest."
   },
   {
     "title": "Elevation, southeastern Bangladesh",
@@ -116,7 +116,7 @@
     ],
     "description": "12 major storm tracks from 1970 to 2024 turned into a severity-weighted exposure corridor. Tools: Python (geopandas, scipy, matplotlib)",
     "image": "/assets/img/work/cyclone-tracks-bangladesh.webp",
-    "image_alt": "Map of Bangladesh showing 12 historical cyclone tracks from 1970 to 2024 over a coloured exposure corridor"
+    "image_alt": "Map of Bangladesh showing 12 historical cyclone tracks from 1970 to 2024 over a colored exposure corridor"
   },
   {
     "title": "Nepal flash flood, before and after",
@@ -249,7 +249,7 @@
     ],
     "description": "Schematic map of the Bangladesh Railway intercity network, with the travel time from Dhaka to every station.\nData Source: OpenStreetMap, Bangladesh Railway intercity timetable\nMethod: Octilinear schematic network design\nTools: Python (PyQGIS), QGIS",
     "image": "/assets/img/work/bangladesh-railway-intercity-network-travel-time-from-dhaka.webp",
-    "image_alt": "Schematic map of the Bangladesh Railway intercity network, with each line coloured and every station labelled with its travel time from Dhaka (Kamalapur)."
+    "image_alt": "Schematic map of the Bangladesh Railway intercity network, with each line colored and every station labeled with its travel time from Dhaka (Kamalapur)."
   },
   {
     "title": "Minutes to a Ride",
@@ -260,7 +260,7 @@
     ],
     "description": "How long it takes to walk to public transport in Dhaka, Bangladesh: under 5 minutes, 5 to 10, 10 to 20 or more than 20 minutes to the nearest bus, metro rail, railway or launch stop. Data: OpenStreetMap (vector), WorldPop 2020. Tools: Google Colab, QGIS.",
     "image": "/assets/img/work/dhaka-walking-time-to-public-transport.webp",
-    "image_alt": "Map of Dhaka showing walking time to the nearest public transport stop, with short walks in pink along the metro rail line and the old city, and long walks of over 20 minutes in dark grey across the eastern side",
+    "image_alt": "Map of Dhaka showing walking time to the nearest public transport stop, with short walks in pink along the metro rail line and the old city, and long walks of over 20 minutes in dark gray across the eastern side",
     "link": "https://arcg.is/aq08X2",
     "link_label": "Open the story map"
   }
