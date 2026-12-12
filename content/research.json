@@ -23,6 +23,19 @@
   },
   {
     "year": "2026",
+    "date": "2026-12-11",
+    "type": "conference",
+    "status": "Poster presented",
+    "title": "Land Use and Hourly Traffic Congestion on Major Roads in Dhaka City: A Spatiotemporal Analysis Using 10-Minute Google Traffic Data",
+    "authors": "Islam, M.S., and Islam, M.R.",
+    "venue": "International Conference of Physical Sciences (ICPS-2026), Shahjalal University of Science and Technology, Sylhet, Bangladesh",
+    "note": "Google traffic levels recorded every 10 minutes on 81 major corridors (April to June 2026): office land use was most linked to congestion at midday, and the only significant hotspot was the central business district (Paltan, Kakrail, Shahbagh).",
+    "link": "",
+    "poster": "/assets/img/research/icps-2026-dhaka-traffic-congestion-land-use-poster.webp",
+    "pdf": "/assets/docs/icps-2026-dhaka-traffic-congestion-land-use-poster-md-sabbir-islam.pdf"
+  },
+  {
+    "year": "2026",
     "type": "conference",
     "status": "Presented",
     "title": "Impact of Armed Conflict on Ambient Air Quality: A Multi-Pollutant Spatiotemporal Analysis Across Iranian Provinces, 2022 to 2026",
