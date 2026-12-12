@@ -35,13 +35,13 @@
 
 ## Research
 
-- Characterization of Urban Trees with Deep Learning Techniques in Pabna Municipality (2026, Under review)
-- Spatio-temporal Analysis of Lightning Hazard and Human Exposure in Bangladesh from 2015 to 2025 (2026, Under review)
+- [Characterization of Urban Trees with Deep Learning Techniques in Pabna Municipality](https://sabbir0sojib.github.io/research/characterization-of-urban-trees-with-deep-learning-techniques-2026.html) (2026, Under review)
+- [Spatio-temporal Analysis of Lightning Hazard and Human Exposure in Bangladesh from 2015 to 2025](https://sabbir0sojib.github.io/research/spatio-temporal-analysis-of-lightning-hazard-and-human-2026.html) (2026, Under review)
 - [Land Use and Hourly Traffic Congestion on Major Roads in Dhaka City: A Spatiotemporal Analysis Using 10-Minute Google Traffic Data](https://sabbir0sojib.github.io/research/land-use-and-hourly-traffic-congestion-on-major-2026.html) (2026, Poster presented)
-- Impact of Armed Conflict on Ambient Air Quality: A Multi-Pollutant Spatiotemporal Analysis Across Iranian Provinces, 2022 to 2026 (2026, Presented)
+- [Impact of Armed Conflict on Ambient Air Quality: A Multi-Pollutant Spatiotemporal Analysis Across Iranian Provinces, 2022 to 2026](https://sabbir0sojib.github.io/research/impact-of-armed-conflict-on-ambient-air-quality-2026.html) (2026, Presented)
 - [Urban Tree Cover Detection Using UAV, Remote Sensing and Deep Learning](https://sabbir0sojib.github.io/research/urban-tree-cover-detection-using-uav-remote-sensing-2026.html) (2026, Poster presented)
-- CH4Rice Project (2025, field)
-- Urban Tree Cover Detection Using UAV, Remote Sensing and Deep Learning (2025, Presented)
+- [CH4Rice Project](https://sabbir0sojib.github.io/research/ch4rice-project-2025.html) (2025, field)
+- [Urban Tree Cover Detection Using UAV, Remote Sensing and Deep Learning](https://sabbir0sojib.github.io/research/urban-tree-cover-detection-using-uav-remote-sensing-2025.html) (2025, Presented)
 
 ## Contact
 

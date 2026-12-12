@@ -1,7 +1,7 @@
 # Page generator for sabbir0sojib.github.io. Run: python3 .impeccable/build-pages.py
 import os, re, glob, datetime, json, html as _html
 OUT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))   # the repository folder
-VER = "20261212a"   # bump to force browsers to load new CSS/JS
+VER = "20261212b"   # bump to force browsers to load new CSS/JS
 NAV = [("index.html","Profile"),("research.html","Research"),("projects.html","Projects"),("maps.html","Maps"),("gallery.html","Gallery"),("fun.html","Fun")]
 CUR = ' aria-current="page"'
 SITE = "https://sabbir0sojib.github.io/"
@@ -270,7 +270,7 @@ def research_jsonld():
                "creativeWorkStatus": r.get("status", ""), "about": r.get("note", ""),
                "isPartOf": {"@type": "CreativeWork", "name": r.get("venue", "")}}
         if r.get("link"): art["url"] = r["link"]
-        if str(r.get("abstract") or "").strip(): art["url"] = SITE + "research/" + research_slug(r) + ".html"
+        if str(r.get("title") or "").strip(): art["url"] = SITE + "research/" + research_slug(r) + ".html"
         full = lambda v: v if str(v).startswith("http") else SITE + str(v).lstrip("/")
         if r.get("poster"): art["image"] = full(r["poster"])
         if r.get("pdf"): art["encoding"] = {"@type": "MediaObject", "contentUrl": full(r["pdf"]), "encodingFormat": "application/pdf"}
@@ -681,7 +681,7 @@ MAP_PAGES = map_pages()
 
 # ======================= One page per paper or poster that has an abstract =======================
 def research_pages():
-    items = [r for r in newest_first(content("research")) if str(r.get("abstract") or "").strip()]
+    items = [r for r in newest_first(content("research")) if str(r.get("title") or "").strip()]   # every item gets a page
     os.makedirs(os.path.join(OUT, "research"), exist_ok=True)
     made = set()
     full = lambda v: v if str(v).startswith("http") else SITE + str(v).lstrip("/")
@@ -695,15 +695,22 @@ def research_pages():
         title, venue = str(r.get("title", "")).strip(), str(r.get("venue", "")).strip()
         year, status = str(r.get("year", "")).strip(), str(r.get("status", "")).strip()
         conf = venue.split(", ")[0] if venue else ""
-        kind = "poster" if "poster" in status.lower() else "paper"
-        abstract = " ".join(str(r["abstract"]).split())
+        rtype = str(r.get("type", "")).lower()
+        kind = ("poster" if "poster" in status.lower() else "manuscript" if rtype == "journal" and not re.search(r"publish|accept", status, re.I)
+                else "project" if rtype in ("field", "other") else "thesis" if rtype == "thesis" else "paper")
+        abstract = " ".join(str(r.get("abstract") or "").split())
+        note = " ".join(str(r.get("note") or "").split())
         keywords = [k.strip() for k in re.split(r"[;,]", str(r.get("keywords") or "")) if k.strip()]
         authors = str(r.get("authors") or "").strip()
         names = split_authors(authors)
         bold = lambda t: e(t).replace(e(OWNER_CITE), f"<b>{e(OWNER_CITE)}</b>")
         cite_plain = " ".join(filter(None, [authors, f"({year})." if year else "", title.rstrip(".") + ".", (venue.rstrip(".") + ".") if venue else ""]))
         cite_html = " ".join(filter(None, [bold(authors), f"({e(year)})." if year else "", e(title.rstrip(".")) + ".", f"<i>{e(venue.rstrip('.'))}</i>." if venue else ""]))
-        lede = f"{status or 'Presented'} at {conf}, {nice_date(r)}" if conf else nice_date(r)
+        if rtype == "conference" and conf: lede = f"{status or 'Presented'} at {conf}, {nice_date(r)}"
+        elif rtype == "journal" and venue:
+            v = venue[0].lower() + venue[1:] if venue.lower().startswith("submitted") else venue
+            lede = f"{status}: {v}" if status else venue
+        else: lede = ", ".join(filter(None, [venue, nice_date(r)]))
         lede_html = re.sub(r"(\([^()]{1,24}\))", r'<span class="nowrap">\1</span>', e(lede))   # keep "(ICPS-2026)" on one line
         poster, pdf, link = str(r.get("poster") or ""), str(r.get("pdf") or ""), str(r.get("link") or "").strip()
         side = ""
@@ -721,9 +728,27 @@ def research_pages():
         if pdf: btns += f'<a class="pill" href="/{e(pdf.lstrip("/"))}" target="_blank" rel="noopener">Open PDF{ARROW}</a><a class="btn" href="/{e(pdf.lstrip("/"))}" download>Download PDF</a>'
         if re.match(r"^https?://", link, re.I): btns += f'<a class="btn" href="{e(link)}" target="_blank" rel="noopener">Read the paper{ARROW}</a>'
         if btns: side += f'\n        <p class="btn-row paper__actions">{btns}</p>'
+        about = (f'''
+        <section aria-labelledby="abstract">
+          <h2 class="sec-title" id="abstract">Abstract</h2>
+          <p class="paper__abstract">{e(abstract)}</p>{{kw}}
+        </section>''' if abstract else f'''
+        <section aria-labelledby="summary">
+          <h2 class="sec-title" id="summary">{"Role" if kind == "project" else "Summary"}</h2>
+          <p class="paper__abstract">{e(note)}</p>{{kw}}
+        </section>''' if note else "{kw}")
         kw_html = f'\n          <p class="paper__keywords"><span class="paper__label">Keywords</span>{e("; ".join(keywords))}</p>' if keywords else ""
+        about = about.replace("{kw}", kw_html)
+        aside = f'''
+      <aside class="paper__side" aria-label="Poster and files">{side}
+      </aside>''' if side else ""
         copy = (f'<button class="copy" type="button" data-copy="{e(cite_plain)}" aria-label="Copy the citation">'
                 f'{icon("copy", "i i--copy")}{icon("check", "i i--check")}<span class="copy__label">Copy</span></button>')
+        cite_sec = "" if kind == "project" else f'''
+        <section aria-labelledby="cite">
+          <h2 class="sec-title" id="cite">Cite this {kind}</h2>
+          <div class="paper__cite"><p>{cite_html}</p>{copy}</div>
+        </section>'''
         body = f"""    <div class="band">
       <div class="wrap">
         <header class="page-head page-head--compact page-head--paper">
@@ -732,33 +757,25 @@ def research_pages():
         </header>
       </div>
     </div>
-    <div class="wrap paper">
+    <div class="wrap paper{"" if side else " paper--solo"}">
       <div class="paper__text">
-        <p class="paper__authors">{bold(authors)}</p>
-        <section aria-labelledby="abstract">
-          <h2 class="sec-title" id="abstract">Abstract</h2>
-          <p class="paper__abstract">{e(abstract)}</p>{kw_html}
-        </section>
-        <section aria-labelledby="cite">
-          <h2 class="sec-title" id="cite">Cite this {kind}</h2>
-          <div class="paper__cite"><p>{cite_html}</p>{copy}</div>
-        </section>
-      </div>
-      <aside class="paper__side" aria-label="Poster and files">{side}
-      </aside>
+        <p class="paper__authors">{bold(authors)}</p>{about}{cite_sec}
+      </div>{aside}
     </div>
     <div class="wrap"><p class="paper__back"><a class="more-link" href="research.html">See all research</a></p></div>
 
 {LIGHTBOX}"""
-        # Google Scholar reads these citation_ tags (its inclusion guidelines); the abstract is on the page
-        metas = [("citation_title", title)] + [("citation_author", n) for n in names]
-        metas.append(("citation_publication_date", str(r.get("date") or year).replace("-", "/")))
-        if str(r.get("type", "")).lower() == "conference" and conf: metas.append(("citation_conference_title", conf))
-        if pdf: metas.append(("citation_pdf_url", full(pdf)))
-        metas += [("citation_abstract_html_url", url), ("citation_language", "en")]
-        if keywords: metas.append(("citation_keywords", "; ".join(keywords)))
+        # Google Scholar reads these citation_ tags; it lists only items whose abstract or full text is on the page
+        metas = ([("citation_title", title)] + [("citation_author", n) for n in names]) if abstract else []
+        if abstract:
+            metas.append(("citation_publication_date", str(r.get("date") or year).replace("-", "/")))
+            if rtype == "conference" and conf: metas.append(("citation_conference_title", conf))
+            if pdf: metas.append(("citation_pdf_url", full(pdf)))
+            metas += [("citation_abstract_html_url", url), ("citation_language", "en")]
+            if keywords: metas.append(("citation_keywords", "; ".join(keywords)))
         head = "".join(f'  <meta name="{k}" content="{e(v)}">\n' for k, v in metas if v)
-        art = {"@context": "https://schema.org", "@type": "ScholarlyArticle", "headline": title, "name": title, "abstract": abstract,
+        art = {"@context": "https://schema.org", "@type": {"thesis": "Thesis", "field": "CreativeWork", "other": "CreativeWork"}.get(rtype, "ScholarlyArticle"),
+               "headline": title, "name": title, "abstract": abstract, "description": note,
                "author": [AUTHOR if n == OWNER_CITE else {"@type": "Person", "name": n} for n in names] or AUTHOR,
                "datePublished": r.get("date") or year, "inLanguage": "en", "url": url, "creativeWorkStatus": status,
                "isPartOf": {"@type": "CreativeWork", "name": venue}, "keywords": "; ".join(keywords)}
@@ -769,8 +786,11 @@ def research_pages():
             {"@type": "ListItem", "position": 2, "name": "Research", "item": SITE + "research.html"},
             {"@type": "ListItem", "position": 3, "name": title, "item": url}]}
         ptitle = title.split(":")[0].strip() if len(title) > 70 and ":" in title else title
+        if sum(1 for o in items if str(o.get("title", "")).strip() == title) > 1:   # the same talk at two events: name the event
+            tag = re.search(r"\(([^()]{2,24})\)", venue)
+            ptitle += f" ({tag.group(1) if tag else year})"
         if len(ptitle) <= 46: ptitle += " | Md Sabbir Islam"
-        desc = clip(f"{kind.capitalize()} by Md Sabbir Islam" + (f" at {conf}" if conf else "") + f": {abstract}")
+        desc = clip(f"{kind.capitalize()} by Md Sabbir Islam" + (f", {lede[0].lower() + lede[1:]}" if lede else "") + f". {abstract or note}")
         og = (full(poster), *image_dims("/" + poster.lstrip("/")), e(kind.capitalize() + ": " + title)) if poster else None
         html = page("research/" + name + ".html", e(ptitle), e(desc), body,
                     extra_head=head + ld({k: v for k, v in art.items() if v}) + ld(crumbs), og=og)
@@ -818,7 +838,7 @@ def llms_txt():
         lines.append(f"- [{m['title']}]({SITE}maps/{slug(m['title'])}.html): " + clip(m.get("description", ""), 150))
     lines += ["", "## Research", ""]
     for r in newest_first(content("research")):
-        page_url = f"{SITE}research/{research_slug(r)}.html" if str(r.get("abstract") or "").strip() else ""
+        page_url = f"{SITE}research/{research_slug(r)}.html" if str(r.get("title") or "").strip() else ""
         lines.append((f"- [{r.get('title')}]({page_url})" if page_url else f"- {r.get('title')}") + f" ({r.get('year', '')}, {r.get('status') or r.get('type', '')})")
     lines += ["", "## Contact", ""] + ([f"- Email: {EMAIL}"] if EMAIL else []) + ([f"- ORCID: {ORCID}"] if ORCID else []) + [""]
     return "\n".join(lines)

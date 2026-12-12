@@ -330,6 +330,7 @@ cite { font-style: normal; }
 .paper__cite { display: flex; align-items: flex-start; gap: 16px; max-width: 72ch; }
 .paper__cite p { font-family: var(--serif); font-size: 1.0625rem; line-height: 1.6; color: var(--ink-2); }
 .paper__cite b { font-weight: 600; color: var(--ink); }
+.paper--solo { grid-template-columns: minmax(0, 1fr); }
 .paper__side { position: sticky; top: calc(var(--header-h) + 24px); display: grid; gap: 16px; }
 .paper__poster { margin: 0; }
 .paper__poster .mat { padding: 12px; }

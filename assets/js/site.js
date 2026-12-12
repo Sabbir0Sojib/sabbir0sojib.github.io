@@ -59,15 +59,14 @@
   function safeUrl(u) { u = String(u || "").trim(); return /^(https?:\/\/|mailto:|\/|#|[a-z0-9_.\/-]+$)/i.test(u) && !/^(javascript|data|vbscript):/i.test(u) ? u : "#"; }
   // Each map has its own page, maps/<name>.html, made by the page generator with the same naming rule.
   function mapSlug(t) { return String(t || "").toLowerCase().replace(/&/g, " and ").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, ""); }
-  // Papers and posters with an abstract have their own page, research/<name>.html, made by the page generator:
+  // Every research item has its own page, research/<name>.html, made by the page generator:
   // the first 8 words of the title and the year (the same rule as research_slug() in build-pages.py).
   function researchSlug(r) {
     var words = mapSlug(r.title).split("-").filter(Boolean).slice(0, 8), year = String(r.year || "").replace(/[^0-9]/g, "");
     return words.concat(year ? [year] : []).join("-");
   }
   function researchTitle(r) {
-    if (String(r.abstract || "").trim()) return '<a href="' + esc(ROOT + "research/" + researchSlug(r) + ".html") + '">' + esc(r.title) + "</a>";
-    return r.link ? '<a href="' + esc(safeUrl(r.link)) + '" target="_blank" rel="noopener">' + esc(r.title) + "</a>" : esc(r.title);
+    return String(r.title || "").trim() ? '<a href="' + esc(ROOT + "research/" + researchSlug(r) + ".html") + '">' + esc(r.title) + "</a>" : "";
   }
   function mapLink(m) { return '<a class="shot__link" href="' + ROOT + "maps/" + mapSlug(m.title) + '.html">' + esc(m.title) + "</a>"; }
   var cache = {};
