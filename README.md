@@ -9,29 +9,39 @@ All the words, maps and photos live in simple data files in the `content/` folde
 
 | File | What it holds |
 |---|---|
-| `content/world-places.json` | Famous places around the world for the games (name, coordinates, zoom, fact) |
-| `content/site.json` | Page titles and intros, home section titles, contact note, footer text |
-| `content/profile.json` | Name, role, bio, photo and photo caption, facts, interests, experience, skills, awards, languages, emails, ORCID, links |
-| `content/research.json` | Papers, manuscripts and field work (Research page) |
+| `content/profile.json` | Name, role, bio, photo, facts, interests, experience, skills, awards, languages, emails, ORCID and other profile links |
+| `content/site.json` | Page titles and intros, home section titles, contact note, 404 page text, footer text |
+| `content/research.json` | Papers, posters, manuscripts and field work (Research page). Every item also gets its own page. |
+| `content/maps.json` | Single maps (Maps page). Every map with an image also gets its own page; maps without an image go under "More maps". |
 | `content/projects.json` | Code projects with a GitHub repo (Projects page) |
-| `content/maps.json` | Single maps (Maps page). Maps without an image go under "More maps". |
-| `content/gallery.json` | Photos (Gallery page) |
-| `content/places.json` | Places for the Pin the Place game (Fun page) |
+| `content/gallery.json` | Photos (Gallery page), grouped by event |
+| `content/places.json` | Bangladesh landmarks for the two games (Fun page) |
+| `content/world-places.json` | World wonders for the two games (Fun page) |
 
 ### Option 1 (easiest): Pages CMS, a form-based editor
 
 1. Go to **https://app.pagescms.org** and click **Sign in with GitHub**.
 2. The first time, it asks to install the Pages CMS GitHub app. Allow it for the repository `sabbir0sojib.github.io`.
-3. Open the repository. On the left you will see **Page titles and text**, **Projects (GitHub)**, **Maps**, **Research**, **Gallery (photos)**, **Profile** and **Fun game landmarks**.
+3. Open the repository. On the left you will see **Page titles and text**, **Projects (GitHub)**, **Maps**, **Research**, **Gallery (photos)**, **Profile** and the game landmarks.
 4. Click one, then:
    - **Add** a new item with the add button at the bottom of the list,
    - **Edit** any field,
    - **Delete** an item with its menu,
    - **Drag** items to change their order,
-   - **Upload** a map or photo straight from the image field.
-5. Click **Save**. The website updates about 1 to 2 minutes later. Reload with Ctrl + Shift + R.
+   - **Upload** a map, photo or PDF straight from its field.
+5. Click **Save**. The website updates about 3 to 4 minutes later (it shrinks new images, rebuilds the pages, then publishes). Reload with Ctrl + Shift + R.
 
 The forms are defined in `.pages.yml`.
+
+### Tips for each section
+
+- **Images:** any size and format is fine; JPG and PNG become WebP automatically, and smaller copies are made for phones. Name files after what they show (for example `sundarbans-true-color.webp`), because Google Images reads file names. Spaces in names become hyphens. Always fill in the image description.
+- **Research:** the newest item (by **Date**) comes first; items with only a **Year** come after the dated items of that year. A long title can get a **Short title for Google** (about 50 characters). Add the **Abstract** and **Keywords** when you can share them: Google Scholar only lists papers whose abstract is on the page. A **Poster** image shows a preview, and a **PDF** adds Open PDF and Download PDF buttons.
+- **Maps:** **Tags** become the filter buttons on the Maps page. **Link** (a web address starting with https://) adds a button for a story map or interactive version, with the text from **Link label**. **About** is a longer text on the map's own page.
+- **Gallery:** photos with the same **Event** are shown together; put the newest event first. **Focus** (center, top, bottom) chooses which part of a photo stays visible in its tile.
+- **Profile bio:** at most 20 words reads best.
+
+Rules for all text on this site: American spelling (color, center, modeling), and no em dash or en dash characters.
 
 ### Option 2: directly on GitHub
 
@@ -39,20 +49,19 @@ The forms are defined in `.pages.yml`.
 2. **Edit text:** open a file in `content/`, click the pencil icon, change the text between the quotes, and click **Commit changes**.
    To add an item, copy one `{ ... }` block, paste it after a comma, and change it. Image paths look like `/assets/img/work/my-map.webp`.
 
-Rule for all text on this site: no em dash or en dash characters.
-
 ## For developers
 
-Plain HTML, CSS and JavaScript on GitHub Pages; no build step for the live site.
+Plain HTML, CSS and JavaScript on GitHub Pages; no build step for the live site. Read `CLAUDE.md` for the full guide.
 
 | File | Role |
 |---|---|
-| `index.html` (profile), `research.html`, `projects.html`, `maps.html`, `gallery.html`, `fun.html` | Page shells, generated by `.impeccable/build-pages.py` |
+| `index.html` (profile), `research.html`, `projects.html`, `maps.html`, `gallery.html`, `fun.html`, `404.html`, `maps/*.html`, `research/*.html` | Pages, generated by `.impeccable/build-pages.py`, then pre-rendered by `.github/scripts/prerender.mjs` |
 | `assets/js/site.js` | Loads `content/*.json`, renders pages, filters, lightbox, copy buttons |
-| `assets/js/game.js` | Pin the Place game (Leaflet, bundled Natural Earth outlines, no tile service) |
-| `assets/css/site.css` | Styles. Colour variables at the top (`--accent` is the green) |
-| `assets/data/region.geojson` | Bangladesh and neighbours, Natural Earth 1:10m via world-atlas |
+| `assets/js/game.js` | Pin the Place (Leaflet; Esri World Imagery, falling back to EOX Sentinel-2; outlines from geoBoundaries and Natural Earth) |
+| `assets/js/detective.js` | Satellite Detective (same imagery) |
+| `assets/css/site.css` | Styles. Color variables at the top (`--forest` bands, `--accent` green links, `--sun` yellow actions) |
+| `.github/workflows/site-upkeep.yml` | After every content or image change: shrinks images, makes smaller copies, rebuilds and pre-renders the pages, pings search engines |
 | `assets/vendor/leaflet/` | Leaflet 1.9.4 (BSD-2) |
 
 After changing CSS or JS, bump `VER` in `.impeccable/build-pages.py`, run it, and commit, so browsers load the new files.
-Design records: `PRODUCT.md`, `DESIGN.md`.
+Design records: `PRODUCT.md`, `DESIGN.md`. History: `docs/PROJECT_LOG.md`.

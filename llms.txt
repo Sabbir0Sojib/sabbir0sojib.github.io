@@ -14,13 +14,13 @@
 ## Maps
 
 - [Minutes to a Ride](https://sabbir0sojib.github.io/maps/minutes-to-a-ride.html): How long it takes to walk to public transport in Dhaka, Bangladesh: under 5 minutes, 5 to 10, 10 to 20 or more than 20 minutes to the nearest bus…
-- [Bangladesh Railway Intercity Network and Travel Time from Dhaka](https://sabbir0sojib.github.io/maps/bangladesh-railway-intercity-network-and-travel-time-from-dhaka.html): Schematic map of the Bangladesh Railway intercity network, with the travel time from Dhaka to every station. Data Source: OpenStreetMap, Bangladesh…
-- [Monsoon Sediment Plume of the GBM Delta](https://sabbir0sojib.github.io/maps/monsoon-sediment-plume-of-the-gbm-delta.html): How far the monsoon carries river sediment from the Ganges-Brahmaputra-Meghna (GBM) delta into the Bay of Bengal, 2003 to 2025. Data Source: MODIS…
-- [Walking access to public open space in Dhaka](https://sabbir0sojib.github.io/maps/walking-access-to-public-open-space-in-dhaka.html): Share of residents in each Dhaka ward who live within a 400 m walk of a public open space. Data: OpenStreetMap, WorldPop 2025. Method: network-based…
-- [Kutupalong-Balukhali Refugee Camp](https://sabbir0sojib.github.io/maps/kutupalong-balukhali-refugee-camp.html): Mean density of structures per km² in each camp of the Kutupalong-Balukhali refugee camp complex, Cox's Bazar, Bangladesh. Structures include…
+- [Bangladesh Railway Intercity Network and Travel Time from Dhaka](https://sabbir0sojib.github.io/maps/bangladesh-railway-intercity-network-and-travel-time-from-dhaka.html): Schematic map of the Bangladesh Railway intercity network, with the travel time from Dhaka to every station.
+- [Monsoon Sediment Plume of the GBM Delta](https://sabbir0sojib.github.io/maps/monsoon-sediment-plume-of-the-gbm-delta.html): How far the monsoon carries river sediment from the Ganges-Brahmaputra-Meghna (GBM) delta into the Bay of Bengal, 2003 to 2025.
+- [Walking access to public open space in Dhaka](https://sabbir0sojib.github.io/maps/walking-access-to-public-open-space-in-dhaka.html): Share of residents in each Dhaka ward who live within a 400 m walk of a public open space. Data: OpenStreetMap, WorldPop 2025.
+- [Kutupalong-Balukhali Refugee Camp](https://sabbir0sojib.github.io/maps/kutupalong-balukhali-refugee-camp.html): Mean density of structures per km² in each camp of the Kutupalong-Balukhali refugee camp complex, Cox's Bazar, Bangladesh.
 - [Maritime Traffic Density in the Bay of Bengal (2015-2021)](https://sabbir0sojib.github.io/maps/maritime-traffic-density-in-the-bay-of-bengal-2015-2021.html): Where ships travel in the Bay of Bengal: shipping traffic density from 2015 to 2021. Data Source: World Bank & IMF, Global Shipping Traffic Density…
-- [The void in the Sundarbans](https://sabbir0sojib.github.io/maps/the-void-in-the-sundarbans.html): True-color satellite view of the Sundarbans mangrove forest, where tidal channels carry sediment into the Bay of Bengal. Data: ESA Copernicus…
-- [Tree Cover Loss in Southeastern Bangladesh (2001-2025)](https://sabbir0sojib.github.io/maps/tree-cover-loss-in-southeastern-bangladesh-2001-2025.html): Where tree cover was lost in the hill and coastal districts of Chattogram Division from 2001 to 2025, by year of loss. Data Source: University of…
+- [The void in the Sundarbans](https://sabbir0sojib.github.io/maps/the-void-in-the-sundarbans.html): True-color satellite view of the Sundarbans mangrove forest, where tidal channels carry sediment into the Bay of Bengal.
+- [Tree Cover Loss in Southeastern Bangladesh (2001-2025)](https://sabbir0sojib.github.io/maps/tree-cover-loss-in-southeastern-bangladesh-2001-2025.html): Where tree cover was lost in the hill and coastal districts of Chattogram Division from 2001 to 2025, by year of loss.
 - [Elevation, southeastern Bangladesh](https://sabbir0sojib.github.io/maps/elevation-southeastern-bangladesh.html): Bandarban, Rangamati, Khagrachhari, Chattogram and Cox's Bazar. ALOS World 3D 30 m DEM.
 - [Zero Hour Index, Jamuna-Padma char corridor](https://sabbir0sojib.github.io/maps/zero-hour-index-jamuna-padma-char-corridor.html): Where flood peaks, failed road access and submerged mobile towers leave char settlements isolated. RIMES Mapathon 2026.
 - [Crop suitability, Bangladesh](https://sabbir0sojib.github.io/maps/crop-suitability-bangladesh.html): Five suitability classes from BARC data, weighted overlay.
@@ -35,13 +35,13 @@
 
 ## Research
 
-- [Characterization of Urban Trees with Deep Learning Techniques in Pabna Municipality](https://sabbir0sojib.github.io/research/characterization-of-urban-trees-with-deep-learning-techniques-2026.html) (2026, Under review)
-- [Spatio-temporal Analysis of Lightning Hazard and Human Exposure in Bangladesh from 2015 to 2025](https://sabbir0sojib.github.io/research/spatio-temporal-analysis-of-lightning-hazard-and-human-2026.html) (2026, Under review)
 - [Land Use and Hourly Traffic Congestion on Major Roads in Dhaka City: A Spatiotemporal Analysis Using 10-Minute Google Traffic Data](https://sabbir0sojib.github.io/research/land-use-and-hourly-traffic-congestion-on-major-2026.html) (2026, Poster presented)
 - [Impact of Armed Conflict on Ambient Air Quality: A Multi-Pollutant Spatiotemporal Analysis Across Iranian Provinces, 2022 to 2026](https://sabbir0sojib.github.io/research/impact-of-armed-conflict-on-ambient-air-quality-2026.html) (2026, Presented)
 - [Urban Tree Cover Detection Using UAV, Remote Sensing and Deep Learning](https://sabbir0sojib.github.io/research/urban-tree-cover-detection-using-uav-remote-sensing-2026.html) (2026, Poster presented)
-- [CH4Rice Project](https://sabbir0sojib.github.io/research/ch4rice-project-2025.html) (2025, field)
+- [Characterization of Urban Trees with Deep Learning Techniques in Pabna Municipality](https://sabbir0sojib.github.io/research/characterization-of-urban-trees-with-deep-learning-techniques-2026.html) (2026, Under review)
+- [Spatio-temporal Analysis of Lightning Hazard and Human Exposure in Bangladesh from 2015 to 2025](https://sabbir0sojib.github.io/research/spatio-temporal-analysis-of-lightning-hazard-and-human-2026.html) (2026, Under review)
 - [Urban Tree Cover Detection Using UAV, Remote Sensing and Deep Learning](https://sabbir0sojib.github.io/research/urban-tree-cover-detection-using-uav-remote-sensing-2025.html) (2025, Presented)
+- [CH4Rice Project](https://sabbir0sojib.github.io/research/ch4rice-project-2025.html) (2025, field)
 
 ## Contact
 

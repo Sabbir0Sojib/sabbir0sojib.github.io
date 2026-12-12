@@ -29,6 +29,9 @@
       toggle.focus(); // back to the Menu button, not lost on a hidden link
     });
     document.addEventListener("click", function (e) { if (!head.contains(e.target)) setOpen(false); });
+    head.addEventListener("focusout", function (e) {   // Tab past the last link closes the menu
+      if (e.relatedTarget && !head.contains(e.relatedTarget) && head.classList.contains("is-open")) setOpen(false);
+    });
   }
   var OWNER = "Islam, M.S.";
 
@@ -58,7 +61,7 @@
   // Links typed into Pages CMS: only web, email and site links are allowed (never javascript: or data:).
   function safeUrl(u) { u = String(u || "").trim(); return /^(https?:\/\/|mailto:|\/|#|[a-z0-9_.\/-]+$)/i.test(u) && !/^(javascript|data|vbscript):/i.test(u) ? u : "#"; }
   // Each map has its own page, maps/<name>.html, made by the page generator with the same naming rule.
-  function mapSlug(t) { return String(t || "").toLowerCase().replace(/&/g, " and ").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, ""); }
+  function mapSlug(t) { return String(t || "").toLowerCase().replace(/&/g, " and ").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 80).replace(/-+$/, ""); }
   // Every research item has its own page, research/<name>.html, made by the page generator:
   // the first 8 words of the title and the year (the same rule as research_slug() in build-pages.py).
   function researchSlug(r) {
@@ -177,7 +180,7 @@
     var maps = newestFirst(all).filter(function (m) { return m.image; }).slice(0, 3);
     el.innerHTML = maps.map(function (m, i) {
       return '<figure class="shot">' +
-        '<button class="mat shot__btn" type="button" data-lightbox="h' + i + '" aria-label="Open ' + esc(m.title) + ' full size">' +
+        '<button class="mat shot__btn" type="button" data-lightbox="h' + i + '" aria-label="View full size: ' + esc(m.title) + '">' +
         '<img src="' + esc(src(m.image)) + '"' + dims(m.image) + small(m.image, i === 0 ? "(max-width: 820px) 92vw, 640px" : "(max-width: 820px) 92vw, 420px") + ' alt="' + esc(m.image_alt || m.title + ", map by Md Sabbir Islam") + '" loading="lazy">' +
         '<span class="shot__zoom" aria-hidden="true">' + icon("expand") + "View full size</span></button>" +
         '<figcaption><p class="shot__top"><span class="shot__title">' + mapLink(m) + '</span><span class="shot__year">' + esc(m.year) + "</span></p>" +
@@ -202,7 +205,7 @@
     el.innerHTML = newestFirst(all).slice(0, 4).map(function (p) {
       var tools = String(p.tools || "").split(",").map(function (t) { return t.trim(); }).filter(Boolean).join(", ");
       var media = p.image
-        ? '<img src="' + esc(src(p.image)) + '"' + dims(p.image) + small(p.image, "(max-width: 820px) 92vw, 480px") + ' alt="" loading="lazy">'
+        ? '<img src="' + esc(src(p.image)) + '"' + dims(p.image) + small(p.image, fitSizes(p.image, 92, 480, 16 / 9)) + ' alt="" loading="lazy">'
         : '<span class="proj__tile">' + icon("github") + '<span class="proj__tile-name">' + esc(p.title) + "</span></span>";
       return '<article class="pcard"><div class="mat pcard__media' + (p.image ? "" : " mat--tile") + '" aria-hidden="true">' + media + "</div>" +
         '<div class="pcard__top"><h3 class="pcard__title"><a href="' + esc(safeUrl(p.repo)) + '" target="_blank" rel="noopener">' + esc(p.title) + "</a></h3>" +
@@ -232,7 +235,7 @@
           var pdf = r.pdf ? esc(safeUrl(r.pdf)) : "";
           var actions = pdf ? '<p class="pub__actions"><a class="link" href="' + pdf + '" target="_blank" rel="noopener">Open PDF' + icon("arrow") + "</a>" +
             '<a class="link" href="' + pdf + '" download>Download PDF</a></p>' : "";
-          var poster = r.poster ? '<figure class="shot pub__poster"><button class="mat shot__btn" type="button" data-lightbox="r' + g[0] + i + '" aria-label="Open the poster for ' + esc(r.title) + ' full size">' +
+          var poster = r.poster ? '<figure class="shot pub__poster"><button class="mat shot__btn" type="button" data-lightbox="r' + g[0] + i + '" aria-label="View the poster: ' + esc(r.title) + '">' +
             '<img src="' + esc(src(r.poster)) + '"' + dims(r.poster) + small(r.poster, "(max-width: 640px) 180px, 160px") + ' alt="Poster: ' + esc(r.title) + '" loading="lazy">' +
             '<span class="shot__zoom" aria-hidden="true">' + icon("expand") + "View</span></button>" +
             '<figcaption hidden><span class="shot__title">' + esc(r.title) + '</span><span class="shot__meta">' + esc(r.venue || "") + "</span></figcaption></figure>" : "";
@@ -256,7 +259,7 @@
     el.innerHTML = items.map(function (p) {
       var tools = String(p.tools || "").split(",").map(function (t) { return t.trim(); }).filter(Boolean).join(", ");
       var media = p.image
-        ? '<img src="' + esc(src(p.image)) + '"' + dims(p.image) + small(p.image, "(max-width: 820px) 92vw, 460px") + ' alt="' + esc(p.image_alt || p.title) + '" loading="lazy">'
+        ? '<img src="' + esc(src(p.image)) + '"' + dims(p.image) + small(p.image, fitSizes(p.image, 92, 460, 16 / 10)) + ' alt="' + esc(p.image_alt || p.title) + '" loading="lazy">'
         : '<span class="proj__tile">' + icon("github") + '<span class="proj__tile-name">' + esc(p.title) + "</span></span>";
       return '<article class="proj">' +
         '<a class="mat proj__media' + (p.image ? "" : " mat--tile") + '" href="' + esc(safeUrl(p.repo)) + '" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">' + media + "</a>" +
@@ -304,8 +307,8 @@
     el.innerHTML = withImg.map(function (p, i) {
       var code = p.code ? '<a class="link" href="' + esc(safeUrl(p.code)) + '" target="_blank" rel="noopener">View code' + icon("arrow") + "</a>" : "";
       return '<figure class="shot" data-cat="' + esc(tagsOf(p).map(tagKey).join("|")) + '">' +
-        '<button class="mat shot__btn" type="button" data-lightbox="p' + i + '" aria-label="Open ' + esc(p.title) + ' full size">' +
-        '<img src="' + esc(src(p.image)) + '"' + dims(p.image) + small(p.image, "(max-width: 820px) 92vw, 640px") + ' alt="' + esc(p.image_alt || p.title + ", map by Md Sabbir Islam") + '" loading="lazy">' +
+        '<button class="mat shot__btn" type="button" data-lightbox="p' + i + '" aria-label="View full size: ' + esc(p.title) + '">' +
+        '<img src="' + esc(src(p.image)) + '"' + dims(p.image) + small(p.image, "(max-width: 760px) 84vw, (max-width: 1280px) 44vw, 580px") + ' alt="' + esc(p.image_alt || p.title + ", map by Md Sabbir Islam") + '" loading="lazy">' +
         '<span class="shot__zoom" aria-hidden="true">' + icon("expand") + "View full size</span></button>" +
         '<figcaption><p class="shot__top"><span class="shot__title">' + mapLink(p) + '</span><span class="shot__year">' + esc(p.year) + "</span></p>" +
         '<p class="shot__meta">' + esc(tidyDesc(p.description)) + "</p>" + code + "</figcaption></figure>";
@@ -341,10 +344,12 @@
       var count = Math.min(grp.items.length, 6);
       return '<section class="album"><h2 class="album__title">' + esc(grp.name) + "</h2>" +
         '<div class="album__grid" data-n="' + count + '">' + grp.items.map(function (g) {
-          var i = n++;
+          var i = n++, j = grp.items.indexOf(g);
           var pos = { top: "50% 15%", bottom: "50% 85%" }[g.focus] || "";
-          return '<figure class="shot album__item"><button class="shot__btn" type="button" data-lightbox="g' + i + '" aria-label="Open photo: ' + esc(g.title || grp.name) + '">' +
-            '<img src="' + esc(src(g.image)) + '"' + dims(g.image) + small(g.image, "(max-width: 820px) 92vw, 560px") + ' alt="' + esc(g.alt || g.title) + '" loading="lazy"' + (pos ? ' style="object-position:' + pos + '"' : "") + ">" +
+          // the lead photo (and pairs, which fill two rows) is wide on phones; the others take half the width
+          var wide = count === 2 || (j === 0 && [1, 3, 4, 5].indexOf(count) >= 0);
+          return '<figure class="shot album__item"><button class="shot__btn" type="button" data-lightbox="g' + i + '" aria-label="View photo: ' + esc(g.title || grp.name) + '">' +
+            '<img src="' + esc(src(g.image)) + '"' + dims(g.image) + small(g.image, wide ? "(max-width: 899px) 92vw, 560px" : "(max-width: 899px) 50vw, 460px") + ' alt="' + esc(g.alt || g.title) + '" loading="lazy"' + (pos ? ' style="object-position:' + pos + '"' : "") + ">" +
             '<span class="shot__zoom" aria-hidden="true">' + icon("expand") + "View</span></button>" +
             '<figcaption hidden><span class="shot__title">' + esc(g.title || grp.name) + '</span> <span class="shot__meta">' + esc(g.caption) + "</span></figcaption></figure>";
         }).join("") + "</div></section>";
@@ -356,8 +361,8 @@
 
   var THEME_LABEL = { hazard: "Hazards and climate", water: "Water", land: "Land and terrain", city: "Cities" };
 
-  // Newest first by date (YYYY-MM-DD); items without a date count as the end of their year.
-  function sortKey(x) { return x.date ? String(x.date) : (String(x.year || "0000") + "-12-31"); }
+  // Newest first by date (YYYY-MM-DD); items with only a year come after the dated items of that year.
+  function sortKey(x) { return x.date ? String(x.date) : (String(x.year || "0000").slice(0, 4) + "-00"); }
   function newestFirst(list) {
     return list.map(function (x, i) { return { x: x, i: i }; }).sort(function (a, b) {
       var ka = sortKey(a.x), kb = sortKey(b.x);
@@ -389,12 +394,24 @@
   }
   // Large images have a 640 px copy (name.w640.webp, made by the upkeep workflow); offer both and let the
   // browser pick by the shown size. The viewer and "Open the full image" always use the original.
+  // Smaller copies made by .github/scripts/make-thumbs.py (name.w640.webp, name.w1080.webp; same list as COPY_WIDTHS in build-pages.py)
+  var COPIES = [640, 1080];
   function small(path, sizes) {
-    var key = String(path || "").replace(/^\//, ""), thumb = key.replace(/\.(webp|jpe?g|png)$/i, ".w640.webp");
-    var full = SIZES[key];
-    if (!full || thumb === key || !SIZES[thumb]) return "";
-    var lead = String(path).charAt(0) === "/" ? "/" : "";
-    return ' srcset="' + esc(lead + thumb) + " 640w, " + esc(src(path)) + " " + full[0] + 'w" sizes="' + sizes + '"';
+    var key = String(path || "").replace(/^\//, ""), full = SIZES[key];
+    if (!full || !/\.(webp|jpe?g|png)$/i.test(key)) return "";
+    var lead = String(path).charAt(0) === "/" ? "/" : "", parts = [];
+    COPIES.forEach(function (w) {
+      var copy = key.replace(/\.(webp|jpe?g|png)$/i, ".w" + w + ".webp");
+      if (w < full[0] && SIZES[copy]) parts.push(esc(lead + copy) + " " + w + "w");
+    });
+    if (!parts.length) return "";
+    return ' srcset="' + parts.join(", ") + ", " + esc(src(path)) + " " + full[0] + 'w" sizes="' + sizes + '"';
+  }
+  // sizes for an image shown whole inside a box of the given shape (vw on phones, px on computers):
+  // a tall map in a wide box shows narrower than the box, so it needs a smaller file
+  function fitSizes(path, vw, px, box) {
+    var d = SIZES[String(path || "").replace(/^\//, "")], k = d && d[1] ? Math.min(1, (d[0] / d[1]) / box) : 1;
+    return "(max-width: 820px) " + Math.max(24, Math.round(vw * k)) + "vw, " + Math.max(160, Math.round(px * k)) + "px";
   }
   var sizesReady = fetch(ROOT + "assets/data/image-sizes.json?v=" + VER).then(function (r) { return r.ok ? r.json() : {}; })
     .catch(function () { return {}; }).then(function (s) { SIZES = s || {}; });

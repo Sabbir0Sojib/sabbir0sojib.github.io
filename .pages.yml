@@ -103,6 +103,7 @@ content:
             - { value: other, label: Other }
       - { name: status, label: "Status (for example: Under review, Accepted, Published, Presented)", type: string }
       - { name: title, label: Title, type: string, required: true }
+      - { name: short_title, label: "Short title for Google (optional; about 50 characters, shown in search results when the title is long)", type: string }
       - { name: authors, label: Authors, type: string }
       - { name: venue, label: "Journal, conference or place", type: string }
       - { name: note, label: One-line summary (optional), type: text }
@@ -110,7 +111,7 @@ content:
       - { name: poster, label: "Poster or slide image (optional; shown as a preview that opens full screen)", type: image }
       - { name: pdf, label: "PDF of the paper or poster (optional; adds Open PDF and Download PDF)", type: file }
       - name: abstract
-        label: "Abstract (optional; gives this item its own page, which Google Scholar can list)"
+        label: "Abstract (optional; shown on this item's own page, and lets Google Scholar list it)"
         type: text
       - { name: keywords, label: "Keywords (optional, separated by semicolons)", type: string }
 
@@ -146,7 +147,7 @@ content:
       - { name: role, label: Role line, type: string }
       - name: bio
         label: Short bio
-        description: 2 or 3 sentences in your own voice, shown under your name at the top of the Profile page. Short reads best (about 20 to 35 words).
+        description: 1 or 2 short sentences in your own voice, shown under your name at the top of the Profile page. Short reads best (at most 20 words).
         type: text
       - { name: photo, label: Photo, type: image }
       - { name: photo_alt, label: Photo description (for screen readers), type: string }

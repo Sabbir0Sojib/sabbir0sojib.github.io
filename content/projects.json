@@ -42,7 +42,7 @@
     "year": "2026",
     "date": "2026-08-28",
     "description": "Code for my thesis: a canopy model trained on UAV imagery labels a city-wide satellite classifier, then crowns are converted to biomass, carbon and ward statistics for Pabna Municipality.",
-    "tools": "Python, PyTorch, Random Forest, UAV",
+    "tools": "Python, PyTorch, SegFormer, Random Forest, UAV",
     "repo": "https://github.com/Sabbir0Sojib/Pabna_Urban_Forest"
   },
   {

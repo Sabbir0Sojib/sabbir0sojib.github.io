@@ -213,7 +213,7 @@
       region = r;
       Object.keys(outlines).forEach(function (k) { if (k === r) outlines[k].addTo(map); else map.removeLayer(outlines[k]); });
       if (r === "world") loadWorldOutlines();
-      document.getElementById("game-map").setAttribute("aria-label", mapLabel[r] + ". Click or tap to drop a pin. With the keyboard, arrow keys move the map and Enter drops a pin in the center.");
+      document.getElementById("game-map").setAttribute("aria-label", mapLabel[r] + ". Click or tap to drop a pin. With the keyboard, arrow keys move the map and Enter drops a pin in the center, and Enter again locks it in.");
       map.setMinZoom(REGIONS[r].minZoom);
       map.setMaxBounds(REGIONS[r].max);
     }
@@ -344,7 +344,10 @@
 
     map.on("click", function (e) { placeGuess(e.latlng); });
     document.getElementById("game-map").addEventListener("keydown", function (e) {
-      if (e.key === "Enter" && e.target.id === "game-map") { e.preventDefault(); placeGuess(map.getCenter()); }
+      if (e.key !== "Enter" || e.target.id !== "game-map") return;
+      e.preventDefault();
+      var c = map.getCenter();   // Enter drops a pin in the center; Enter again, without moving the map, locks it in
+      if (guessMarker && guessMarker.getLatLng().equals(c)) lockIn(); else placeGuess(c);
     });
     el.lock.addEventListener("click", lockIn);
     el.lockFloat.addEventListener("click", lockIn);

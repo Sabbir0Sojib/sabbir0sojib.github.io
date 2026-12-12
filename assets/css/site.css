@@ -46,6 +46,7 @@
   --muted: #5B635D;
   --line: #E0E3DE;
   --line-2: #CCD1CA;
+  --control-line: #848D86;  /* edge of outlined buttons: 3:1 on paper and white */
   --accent: #166534;        /* forest green: links and text accents on paper */
   --accent-soft: #E4EDE1;
   --accent-hover: #14532D;
@@ -230,7 +231,7 @@ cite { font-style: normal; }
 .btn {
   display: inline-flex; align-items: center; gap: 8px;
   height: 48px; padding: 0 20px;
-  border-radius: 999px; border: 1px solid var(--line-2);
+  border-radius: 999px; border: 1px solid var(--control-line);
   background: var(--bg); color: var(--ink);
   font-weight: 600; font-size: 0.9375rem; text-decoration: none; white-space: nowrap; cursor: pointer;
   transition: background-color 160ms var(--ease), border-color 160ms, transform 120ms;
@@ -470,7 +471,7 @@ cite { font-style: normal; }
   position: relative;
   display: inline-flex; align-items: center; gap: 8px; flex: none;
   height: 36px; padding: 0 12px; border-radius: 999px;
-  border: 1px solid var(--line-2); background: var(--bg); cursor: pointer;
+  border: 1px solid var(--control-line); background: var(--bg); cursor: pointer;
   font-size: 0.9375rem; font-weight: 600;
 }
 .copy:hover { border-color: var(--ink-2); }
@@ -497,7 +498,7 @@ cite { font-style: normal; }
 .pub__authors { color: var(--ink); }
 .pub__authors b { font-weight: 600; }
 .pub__title { color: var(--ink); font-weight: 600; }
-.pub__title a { color: inherit; text-decoration-color: var(--line-2); }
+.pub__title a { color: inherit; text-decoration-color: var(--line-2); padding-block: 4px; }   /* taller tap area, same line spacing */
 .pub__title a:hover { color: var(--accent); }
 .pub__venue { font-style: italic; }
 .pub__cite .status { margin-left: 4px; }
@@ -758,7 +759,7 @@ a, button, [role="button"], label { touch-action: manipulation; }   /* no double
   .game__float .btn { pointer-events: auto; border: 2px solid #FFFFFF; }
 }
 .leaflet-container { font-family: var(--font); }
-.leaflet-container .leaflet-control-zoom a { font-weight: 600; }
+.leaflet-container .leaflet-control-zoom a { font-family: var(--font); font-weight: 600; }
 .leaflet-tooltip.gtip { background: #fff; border: 0; border-radius: 999px; padding: 4px 12px; box-shadow: 0 2px 8px rgba(20, 32, 26, 0.18); font: 600 0.8125rem var(--font); color: var(--ink); }
 .leaflet-tooltip.gtip::before { display: none; }
 
@@ -901,7 +902,7 @@ main > :last-child:not(.band), main > :not(.band):not(.contact-sec):has(+ .light
 
 .choices { display: grid; grid-template-columns: 1fr; gap: 8px; margin-top: 4px; }
 .choice {
-  min-height: 48px; padding: 12px 16px; border: 1px solid var(--line-2); border-radius: var(--radius);
+  min-height: 48px; padding: 12px 16px; border: 1px solid var(--control-line); border-radius: var(--radius);
   background: #fff; color: var(--ink); font-weight: 600; font-size: 0.9375rem; line-height: 1.3; text-align: left; cursor: pointer;
   transition: border-color 160ms var(--ease), background-color 160ms var(--ease);
 }
@@ -911,6 +912,9 @@ main > :last-child:not(.band), main > :not(.band):not(.contact-sec):has(+ .light
 .choice.is-wrong { background: var(--surface-2); color: var(--muted); text-decoration: line-through; }
 .game__zoom { align-self: flex-start; }
 .game__zoom[hidden], .game__tip[hidden] { display: none; }
+.game__keytip { display: none; }
+.game:has(#game-map:focus-visible) .game__keytip { display: block; }   /* keyboard players see how to play while the map has focus */
+.game:has(#game-map:focus-visible) .game__pointertip { display: none; }
 .game--detective .game__verdict:empty, .game--detective .game__fact:empty { display: none; }
 #detective-map { position: absolute; inset: 0; background: var(--map-night, #0B1F2A); }
 @media (max-width: 900px) {

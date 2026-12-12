@@ -1,21 +1,23 @@
-"""Make a small copy of every large image, so phones and small cards do not download the full file.
+"""Make smaller copies of every large image, so phones and small cards do not download the full file.
 
 Usage: python make-thumbs.py
-For each image in assets/img/work, assets/img/photos and assets/img/research wider than 960 px,
-writes name.w640.webp (640 px wide) next to it, and removes small copies whose original is gone.
-assets/js/site.js and the page generator offer the small copy through srcset; the photo viewer
+For each image in assets/img/work, assets/img/photos and assets/img/research:
+  wider than 960 px  -> name.w640.webp (640 px wide, for small cards on computers)
+  wider than 1400 px -> name.w1080.webp (1080 px wide, for phones, whose screens have 2 to 3 pixels per point)
+and removes copies whose original is gone or has become too small to need them.
+assets/js/site.js and the page generator offer the copies through srcset; the photo viewer
 and "Open the full image" always use the original.
 """
 import pathlib
+import re
 import subprocess
 
 from PIL import Image, ImageOps
 
-WIDTH = 640
-MIN_SOURCE = 960
+COPIES = [(640, 960), (1080, 1400)]   # (copy width, only for originals wider than this); keep in step with site.js and build-pages.py
 QUALITY = 80
 FOLDERS = ["assets/img/work", "assets/img/photos", "assets/img/research"]
-SUFFIX = ".w640.webp"
+COPY = re.compile(r"\.w\d+\.webp$")
 
 
 def committed(path):
@@ -41,27 +43,30 @@ for folder in FOLDERS:
     root = pathlib.Path(folder)
     if not root.is_dir():
         continue
-    for thumb in root.rglob("*" + SUFFIX):
-        stem = thumb.name[: -len(SUFFIX)]
+    for thumb in root.rglob("*.w*.webp"):
+        if not COPY.search(thumb.name):
+            continue
+        stem = COPY.sub("", thumb.name)
         if not any(thumb.with_name(stem + ext).exists() for ext in (".webp", ".jpg", ".jpeg", ".png")):
             thumb.unlink()
             removed += 1
     for src in sorted(root.rglob("*")):
-        if not src.is_file() or src.name.endswith(SUFFIX) or src.suffix.lower() not in {".webp", ".jpg", ".jpeg", ".png"}:
+        if not src.is_file() or COPY.search(src.name) or src.suffix.lower() not in {".webp", ".jpg", ".jpeg", ".png"}:
             continue
-        thumb = src.with_name(src.stem + SUFFIX)
-        if not stale(src, thumb):
-            continue
-        with Image.open(src) as im:
-            if im.width <= MIN_SOURCE:
-                if thumb.exists():
-                    thumb.unlink()
-                    removed += 1
+        for width, min_source in COPIES:
+            thumb = src.with_name(f"{src.stem}.w{width}.webp")
+            if not stale(src, thumb):
                 continue
-            im = ImageOps.exif_transpose(im)
-            if im.mode not in ("RGB", "RGBA"):
-                im = im.convert("RGBA" if "A" in im.getbands() or "transparency" in im.info else "RGB")
-            im = im.resize((WIDTH, round(im.height * WIDTH / im.width)), Image.LANCZOS)
-            im.save(thumb, "WEBP", quality=QUALITY, method=6)
-            made += 1
-print(f"small copies: {made} made, {removed} removed")
+            with Image.open(src) as im:
+                if im.width <= min_source:
+                    if thumb.exists():
+                        thumb.unlink()
+                        removed += 1
+                    continue
+                im = ImageOps.exif_transpose(im)
+                if im.mode not in ("RGB", "RGBA"):
+                    im = im.convert("RGBA" if "A" in im.getbands() or "transparency" in im.info else "RGB")
+                im = im.resize((width, round(im.height * width / im.width)), Image.LANCZOS)
+                im.save(thumb, "WEBP", quality=QUALITY, method=6)
+                made += 1
+print(f"smaller copies: {made} made, {removed} removed")

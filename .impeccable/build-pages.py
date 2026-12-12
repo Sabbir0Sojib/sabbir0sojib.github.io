@@ -1,7 +1,7 @@
 # Page generator for sabbir0sojib.github.io. Run: python3 .impeccable/build-pages.py
 import os, re, glob, datetime, json, html as _html
 OUT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))   # the repository folder
-VER = "20261212b"   # bump to force browsers to load new CSS/JS
+VER = "20261212c"   # bump to force browsers to load new CSS/JS
 NAV = [("index.html","Profile"),("research.html","Research"),("projects.html","Projects"),("maps.html","Maps"),("gallery.html","Gallery"),("fun.html","Fun")]
 CUR = ' aria-current="page"'
 SITE = "https://sabbir0sojib.github.io/"
@@ -35,32 +35,46 @@ FOOTER_TEXT = _html.escape(_SITE_TEXT.get("footer") or "")
 
 def slug(t):
     """Page name for a map, the same rule as mapSlug() in assets/js/site.js."""
-    return re.sub(r"[^a-z0-9]+", "-", str(t).lower().replace("&", " and ")).strip("-")
+    return re.sub(r"[^a-z0-9]+", "-", str(t or "").lower().replace("&", " and ")).strip("-")[:80].rstrip("-")   # at most 80 characters
 
 OWNER_CITE = "Islam, M.S."
 MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
+def short_title(r):
+    """A research title short enough for search results: the optional short title from Pages CMS, else the
+    part before a colon when the title is long, else the full title."""
+    title = " ".join(str(r.get("title") or "").split())
+    short = " ".join(str(r.get("short_title") or "").split())
+    if short: return short
+    return title.split(":")[0].strip() if len(title) > 70 and ":" in title else title
+
 def research_slug(r):
     """Page name for a research item: the first 8 words of its title and its year (the same rule as researchSlug() in site.js)."""
     words = [w for w in slug(r.get("title", "")).split("-") if w][:8]
-    year = re.sub(r"[^0-9]", "", str(r.get("year", "")))
+    year = re.sub(r"[^0-9]", "", str(r.get("year") or ""))
     return "-".join(words + ([year] if year else []))
 def nice_date(r):
     m = re.fullmatch(r"(\d{4})-(\d{2})-(\d{2})", str(r.get("date") or ""))
-    return f"{MONTHS[int(m[2]) - 1]} {int(m[3])}, {m[1]}" if m else str(r.get("year", ""))
+    return f"{MONTHS[int(m[2]) - 1]} {int(m[3])}, {m[1]}" if m else str(r.get("year") or "")
 def split_authors(text):
     """ "Ali, M.Y., Islam, M.S., and Islam, M.R." -> ["Ali, M.Y.", "Islam, M.S.", "Islam, M.R."] """
     return [a.strip() for a in re.findall(r"[A-Z][\w'\- ]*?,\s*(?:[A-Z]\.\s*)+", text or "")]
 
 def newest_first(items):
-    key = lambda x: str(x.get("date") or (str(x.get("year") or "0000")[:4] + "-12-31"))
+    """Newest first by date; items with only a year come after the dated items of that year (same as newestFirst() in site.js)."""
+    key = lambda x: str(x.get("date") or (str(x.get("year") or "0000")[:4] + "-00"))
     return [x for _, x in sorted(enumerate(items), key=lambda p: (key(p[1]), -p[0]), reverse=True)]
 
 def ld(data):
     return '  <script type="application/ld+json">' + json.dumps(data, ensure_ascii=False).replace("</", "<\\/") + "</script>\n"
 
-def clip(text, n=158):
+def clip(text, n=158, whole=90):
+    """Shorten text to at most n characters: end at the last full sentence when that leaves at least
+    `whole` characters, otherwise at a word, with an ellipsis."""
     text = " ".join(str(text).split())
-    return text if len(text) <= n else text[:n].rsplit(" ", 1)[0].rstrip(",;:.") + "…"
+    if len(text) <= n: return text
+    ends = [m.end() for m in re.finditer(r"[a-z0-9)%]{2}[.!?](?=\s)", text[: n + 1])]   # not "M.S." or "B.Sc."
+    if ends and ends[-1] >= whole: return text[: ends[-1]]
+    return text[:n].rsplit(" ", 1)[0].rstrip(",;:.") + "…"
 
 AUTHOR = {"@type": "Person", "name": "Md Sabbir Islam", "url": "https://sabbir0sojib.github.io/"}
 
@@ -143,7 +157,7 @@ def page(fname, title, desc, body, extra_head="", extra_js="", og=None):
 {extra_js}</head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
-  <div class="utility">
+  <div class="utility" role="region" aria-label="Profiles and email">
     <div class="wrap utility__row">
 {chr(10).join("      " + l for l in _profile_links("bar"))}
     </div>
@@ -253,7 +267,7 @@ def gallery_jsonld():
 def projects_jsonld():
     items = []
     for i, p in enumerate(newest_first(content("projects"))):
-        tools = [t.strip() for t in str(p.get("tools", "")).split(",") if t.strip()]
+        tools = [t.strip() for t in str(p.get("tools") or "").split(",") if t.strip()]
         langs = [t for t in tools if t in ("Python", "R", "JavaScript")]
         items.append({"@type": "ListItem", "position": i + 1, "item": {
             "@type": "SoftwareSourceCode", "name": p.get("title"), "description": p.get("description", ""),
@@ -265,8 +279,8 @@ def research_jsonld():
     kinds = {"journal": "ScholarlyArticle", "conference": "ScholarlyArticle", "poster": "ScholarlyArticle", "thesis": "Thesis"}
     items = []
     for i, r in enumerate(newest_first(content("research"))):
-        art = {"@type": kinds.get(str(r.get("type", "")).lower(), "CreativeWork"), "name": r.get("title"),
-               "headline": r.get("title"), "author": AUTHOR, "datePublished": r.get("date") or str(r.get("year", "")),
+        art = {"@type": kinds.get(str(r.get("type") or "").lower(), "CreativeWork"), "name": r.get("title"),
+               "headline": r.get("title"), "author": AUTHOR, "datePublished": r.get("date") or str(r.get("year") or ""),
                "creativeWorkStatus": r.get("status", ""), "about": r.get("note", ""),
                "isPartOf": {"@type": "CreativeWork", "name": r.get("venue", "")}}
         if r.get("link"): art["url"] = r["link"]
@@ -325,7 +339,7 @@ write("index.html", page("index.html","Md Sabbir Islam | GIS and Remote Sensing 
 
 {LIGHTBOX}""", extra_head=person_jsonld()))
 
-write("research.html", page("research.html","GIS and Remote Sensing Research and Publications | Md Sabbir Islam","Research by Md Sabbir Islam: urban tree mapping with UAV imagery and deep learning, lightning hazard and human exposure in Bangladesh, and air quality in Iran.", f"""    <div class="band">
+write("research.html", page("research.html","GIS and Remote Sensing Research and Publications | Md Sabbir Islam","Research by Md Sabbir Islam: urban tree mapping with UAV and deep learning, traffic congestion in Dhaka, lightning hazard in Bangladesh and air quality.", f"""    <div class="band">
       <div class="wrap">
         <header class="page-head">
           <h1 class="page-head__title" data-site="research_title">Research</h1>
@@ -375,7 +389,18 @@ write("maps.html", page("maps.html","GIS Maps of Bangladesh | Md Sabbir Islam","
 
 {LIGHTBOX}""", extra_head=maps_jsonld()))
 
-write("gallery.html", page("gallery.html","Conference and Fieldwork Photos | Md Sabbir Islam","Photos of Md Sabbir Islam presenting research at EFAST 2026, ETSD 2026 and ICLESSD-2025, UAV fieldwork, PUST YouthMappers and a disaster hackathon.", f"""    <div class="band">
+def gallery_desc():
+    """The Gallery's search description, built from the photo events in Pages CMS (newest first), so it never goes stale."""
+    events = []
+    for g in content("gallery"):
+        ev = str(g.get("event") or "").split(",")[0].strip()
+        if ev and ev not in events: events.append(ev)
+    lead, text = "Conference and fieldwork photos of Md Sabbir Islam", ""
+    for i in range(len(events), 0, -1):
+        text = lead + ": " + ", ".join(events[:i]) + (", and more." if i < len(events) else ".")
+        if len(text) <= 158: return text
+    return lead + "."
+write("gallery.html", page("gallery.html","Conference and Fieldwork Photos | Md Sabbir Islam",_html.escape(gallery_desc()), f"""    <div class="band">
       <div class="wrap">
         <header class="page-head">
           <h1 class="page-head__title" data-site="gallery_title">Gallery</h1>
@@ -425,7 +450,8 @@ fun = f"""    <div class="band">
             <p class="game__ask">Where is <b data-place>…</b>?</p>
             <p class="game__hint" data-hint></p>
             <button class="btn btn--primary game__btn" type="button" data-lock disabled>Lock in guess</button>
-            <p class="game__tip">Tap the map to drop a pin. Tap again to move it.</p>
+            <p class="game__tip game__pointertip">Tap the map to drop a pin. Tap again to move it.</p>
+            <p class="game__tip game__keytip">Arrow keys move the map. Enter drops a pin in the center, and Enter again locks it in.</p>
           </div>
 
           <div class="game__stage" data-stage="result" hidden>
@@ -448,7 +474,7 @@ fun = f"""    <div class="band">
         </aside>
 
         <div class="game__map">
-          <div id="game-map" tabindex="0" aria-label="Unlabeled satellite map of Bangladesh. Click or tap to drop a pin. With the keyboard, arrow keys move the map and Enter drops a pin in the center."></div>
+          <div id="game-map" tabindex="0" aria-label="Unlabeled satellite map of Bangladesh. Click or tap to drop a pin. With the keyboard, arrow keys move the map and Enter drops a pin in the center, and Enter again locks it in."></div>
           <p class="game__loading" data-loading>Loading map…</p>
           <div class="game__float" data-float hidden>
             <button class="btn btn--primary" type="button" data-lock-float disabled>Lock in guess</button>
@@ -530,6 +556,7 @@ nf = page("404.html", "Page not found | Md Sabbir Islam", "This page does not ex
       </div>
     </section>""")
 nf = nf.replace('<meta name="description"', '<meta name="robots" content="noindex">\n  <meta name="description"', 1)
+nf = re.sub(r'\n  <(?:link rel="canonical"|meta property="og:url")[^>]*>', "", nf)   # a missing page is not the home page
 write("404.html", absolutize(nf))
 
 # ======================= Image sizes, so pages reserve space before images load =======================
@@ -556,12 +583,22 @@ def tidy_desc(text):
     story, facts = split_desc(text)
     story = story.rstrip(" .;,")
     return " ".join(([story + "."] if story else []) + [f"{k}: {v.rstrip(' .;,')}." for k, v in facts])
+COPY_WIDTHS = (640, 1080)   # smaller copies made by .github/scripts/make-thumbs.py (same list as COPIES in site.js)
 def small_srcset(img, width, sizes):
-    """srcset offering the 640 px copy (name.w640.webp, made by .github/scripts/make-thumbs.py) when there is one."""
+    """srcset offering the smaller copies (name.w640.webp, name.w1080.webp) that exist, plus the original."""
     key = img.lstrip("/")
-    thumb = re.sub(r"\.(webp|jpe?g|png)$", ".w640.webp", key, flags=re.I)
-    if thumb == key or not os.path.exists(os.path.join(OUT, thumb)): return ""
-    return f' srcset="/{_html.escape(thumb, quote=True)} 640w, /{_html.escape(key, quote=True)} {width}w" sizes="{sizes}"'
+    if not re.search(r"\.(webp|jpe?g|png)$", key, flags=re.I): return ""
+    parts = []
+    for cw in COPY_WIDTHS:
+        copy = re.sub(r"\.(webp|jpe?g|png)$", f".w{cw}.webp", key, flags=re.I)
+        if cw < width and os.path.exists(os.path.join(OUT, copy)): parts.append(f"/{_html.escape(copy, quote=True)} {cw}w")
+    if not parts: return ""
+    return f' srcset="{", ".join(parts)}, /{_html.escape(key, quote=True)} {width}w" sizes="{sizes}"'
+def fit_sizes(w, h, vw, px, box):
+    """sizes for an image shown whole inside a box of the given shape (same rule as fitSizes() in site.js):
+    a tall map in a wide box shows narrower than the box, so it needs a smaller file."""
+    k = min(1, (w / h) / box) if w and h else 1
+    return f"(max-width: 820px) {max(24, round(vw * k))}vw, {max(160, round(px * k))}px"
 def split_desc(text):
     """Split a map description into its story and labelled facts (Data, Method, Tools), as typed in Pages CMS."""
     text = str(text or "").strip()
@@ -583,7 +620,7 @@ def map_pages():
             print(f'WARNING: map "{m["title"]}" gets the page name "maps/{name}.html", which is empty or used by another map. Give it a different title.')
         made.add(name + ".html")
         img = "/" + m["image"].lstrip("/"); w, h = image_dims(img)
-        tags = [t for t in (m.get("tags") or []) if t]
+        tags = [str(t).strip() for t in (m.get("tags") or []) if str(t or "").strip()]
         alt = m.get("image_alt") or f'{m["title"]}, map by Md Sabbir Islam'
         if "Sabbir" not in alt: alt = alt.rstrip(". ") + ". Map by Md Sabbir Islam."   # full name in every map's image description
         # Google shows about 60 characters; very long map titles go without the name (Google adds the site name itself)
@@ -594,20 +631,20 @@ def map_pages():
         # the facts already have their own list below the map, so the band never repeats them
         lead = story or about or f'{m["title"]}, a map by Md Sabbir Islam.'
         desc = clip(f'{m["title"]}. A map by Md Sabbir Islam, Bangladesh. {story or about} ' + " ".join(f"{k}: {v}." for k, v in facts))
-        same = [o for o in maps if o is not m and set(o.get("tags") or []) & set(tags)]
+        same = [o for o in maps if o is not m and set(str(t).strip() for t in (o.get("tags") or [])) & set(tags)]
         others = (same + [o for o in maps if o is not m and o not in same])[:4]
-        rows = [("Made by", "Md Sabbir Islam"), ("Year", str(m.get("year", ""))), ("Topic", ", ".join(tags))] + facts
+        rows = [("Made by", "Md Sabbir Islam"), ("Year", str(m.get("year") or "")), ("Topic", ", ".join(tags))] + facts
         facts_html = "".join(f"<div><dt>{_html.escape(k)}</dt><dd>{_html.escape(v)}</dd></div>" for k, v in rows if v)
         about_html = f'<p class="mapabout__text">{_html.escape(about)}</p>' if about and about != lead else ""
         cards = "".join(
-            f'<article class="pcard"><div class="mat pcard__media" aria-hidden="true"><img src="/{o["image"].lstrip("/")}" width="{ow}" height="{oh}"{small_srcset(o["image"], ow, "(max-width: 820px) 92vw, 480px")} alt="" loading="lazy"></div>'
+            f'<article class="pcard"><div class="mat pcard__media" aria-hidden="true"><img src="/{o["image"].lstrip("/")}" width="{ow}" height="{oh}"{small_srcset(o["image"], ow, fit_sizes(ow, oh, 92, 480, 16 / 9))} alt="" loading="lazy"></div>'
             f'<div class="pcard__top"><h3 class="pcard__title"><a href="/maps/{slug(o["title"])}.html">{_html.escape(o["title"])}</a></h3>'
-            f'<span class="shot__year">{_html.escape(str(o.get("year", "")))}</span></div>'
+            f'<span class="shot__year">{_html.escape(str(o.get("year") or ""))}</span></div>'
             + (f'<p class="pcard__text">{_html.escape(clip(split_desc(o.get("description", ""))[0], 140))}</p>' if split_desc(o.get("description", ""))[0] else "") + "</article>"
             for o in others for ow, oh in [image_dims("/" + o["image"].lstrip("/"))])
         data = {"@context": "https://schema.org", "@type": "Map", "name": m["title"], "description": " ".join(filter(None, [lead, about if about != lead else ""] + [f"{k}: {v}." for k, v in facts])),
                 "url": SITE + "maps/" + name + ".html", "author": AUTHOR, "creator": AUTHOR,
-                "dateCreated": m.get("date") or str(m.get("year", "")), "datePublished": m.get("date") or str(m.get("year", "")),
+                "dateCreated": m.get("date") or str(m.get("year") or ""), "datePublished": m.get("date") or str(m.get("year") or ""),
                 "keywords": ", ".join(tags), "inLanguage": "en", "isPartOf": {"@type": "CollectionPage", "url": SITE + "maps.html"},
                 "image": {"@type": "ImageObject", "contentUrl": SITE + img.lstrip("/"), "width": w, "height": h,
                           "caption": alt, "creator": AUTHOR, "creditText": "Md Sabbir Islam",
@@ -632,8 +669,8 @@ def map_pages():
     </div>
     <div class="wrap">
       <figure class="shot mapdetail">
-        <button class="mat shot__btn" type="button" data-lightbox="m0" aria-label="Open {_html.escape(m["title"])} full size">
-          <img src="{img}" width="{w}" height="{h}" fetchpriority="high" alt="{_html.escape(alt)}">
+        <button class="mat shot__btn" type="button" data-lightbox="m0" aria-label="View full size: {_html.escape(m["title"])}">
+          <img src="{img}" width="{w}" height="{h}"{small_srcset(img, w, "(max-width: 820px) 92vw, 1100px")} style="aspect-ratio: {w} / {h}; width: min(100%, {w}px, calc(82vh * {w} / {h}))" fetchpriority="high" alt="{_html.escape(alt)}">
           <span class="shot__zoom" aria-hidden="true">{icon("expand")}View full size</span>
         </button>
         <figcaption hidden>
@@ -692,10 +729,10 @@ def research_pages():
             print(f'WARNING: research item "{r.get("title")}" gets the page name "research/{name}.html", which is empty or used by another item.')
         made.add(name + ".html")
         url = SITE + "research/" + name + ".html"
-        title, venue = str(r.get("title", "")).strip(), str(r.get("venue", "")).strip()
-        year, status = str(r.get("year", "")).strip(), str(r.get("status", "")).strip()
+        title, venue = str(r.get("title") or "").strip(), str(r.get("venue") or "").strip()
+        year, status = str(r.get("year") or "").strip(), str(r.get("status") or "").strip()
         conf = venue.split(", ")[0] if venue else ""
-        rtype = str(r.get("type", "")).lower()
+        rtype = str(r.get("type") or "").lower()
         kind = ("poster" if "poster" in status.lower() else "manuscript" if rtype == "journal" and not re.search(r"publish|accept", status, re.I)
                 else "project" if rtype in ("field", "other") else "thesis" if rtype == "thesis" else "paper")
         abstract = " ".join(str(r.get("abstract") or "").split())
@@ -718,7 +755,7 @@ def research_pages():
             pimg = "/" + poster.lstrip("/"); pw, ph = image_dims(pimg)
             side += f"""
         <figure class="shot paper__poster">
-          <button class="mat shot__btn" type="button" data-lightbox="p0" aria-label="Open the {kind} full size">
+          <button class="mat shot__btn" type="button" data-lightbox="p0" aria-label="View full size: the {kind}">
             <img src="{e(pimg)}" width="{pw}" height="{ph}"{small_srcset(pimg, pw, "(max-width: 820px) 92vw, 320px")} alt="{e(kind.capitalize() + ': ' + title)}">
             <span class="shot__zoom" aria-hidden="true">{icon("expand")}View full size</span>
           </button>
@@ -785,12 +822,14 @@ def research_pages():
             {"@type": "ListItem", "position": 1, "name": "Home", "item": SITE},
             {"@type": "ListItem", "position": 2, "name": "Research", "item": SITE + "research.html"},
             {"@type": "ListItem", "position": 3, "name": title, "item": url}]}
-        ptitle = title.split(":")[0].strip() if len(title) > 70 and ":" in title else title
-        if sum(1 for o in items if str(o.get("title", "")).strip() == title) > 1:   # the same talk at two events: name the event
+        ptitle = short_title(r)   # the title in search results and link previews (the page itself shows the full title)
+        if sum(1 for o in items if short_title(o) == ptitle) > 1:   # the same talk at two events: name the event
             tag = re.search(r"\(([^()]{2,24})\)", venue)
             ptitle += f" ({tag.group(1) if tag else year})"
-        if len(ptitle) <= 46: ptitle += " | Md Sabbir Islam"
-        desc = clip(f"{kind.capitalize()} by Md Sabbir Islam" + (f", {lede[0].lower() + lede[1:]}" if lede else "") + f". {abstract or note}")
+        ptitle += " | Md Sabbir Islam"
+        what = re.sub(rf"^{kind}\s+", "", lede, flags=re.I) if lede else ""   # "Poster by ..., presented at", not "poster presented at"
+        if what and not (len(what) > 1 and what[1].isupper()): what = what[0].lower() + what[1:]   # keep "JAXA", "ICPS"
+        desc = clip(f"{kind.capitalize()} by Md Sabbir Islam" + (f", {what}" if what else "") + f". {abstract or note}")
         og = (full(poster), *image_dims("/" + poster.lstrip("/")), e(kind.capitalize() + ": " + title)) if poster else None
         html = page("research/" + name + ".html", e(ptitle), e(desc), body,
                     extra_head=head + ld({k: v for k, v in art.items() if v}) + ld(crumbs), og=og)

@@ -19,6 +19,7 @@ colors:
   surface-hover: "#E3E6E1"
   line: "#E0E3DE"
   line-strong: "#CCD1CA"
+  control-line: "#848D86"
   on-forest: "#FFFFFF"
   on-forest-soft: "#BFE0C8"
   forest-line: "rgba(255, 255, 255, 0.14)"

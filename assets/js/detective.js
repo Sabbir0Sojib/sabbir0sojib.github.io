@@ -70,7 +70,7 @@
         maxZoom: 18, attribution: "Imagery &copy; Esri, Maxar, Earthstar Geographics"
       });
       var eox = L.tileLayer("https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2020_3857/default/g/{z}/{y}/{x}.jpg", {
-        maxZoom: 15, attribution: "Sentinel-2 cloudless 2020 by EOX"
+        maxNativeZoom: 15, maxZoom: 18, attribution: "Sentinel-2 cloudless 2020 by EOX"   // enlarged past 15, so close-up places keep their framing
       });
       var loaded = 0, failed = 0, switched = false;
       esri.on("tileload", function () { loaded++; });
