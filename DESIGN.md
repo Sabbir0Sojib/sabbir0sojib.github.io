@@ -296,6 +296,7 @@ Checked against two "AI design slop" lists the owner shared. Keep to these:
 - No eyebrows, no ALL CAPS labels, no gradient backgrounds, no decorative numbering.
 - Inner radius = outer radius minus padding (6px controls inside a 10px frame with 4px padding).
 - Say a thing once: no caption, badge or label that repeats what a heading already says.
+- Paper or poster page (`research/<name>.html`): band with the title (smaller than other page titles, at most 38ch wide) and one line of status, conference and date; on paper, the authors in serif (owner bold), Abstract, a muted Keywords line and Cite this poster with a copy button; at the side a sticky poster on a mat with Open PDF (yellow) and Download PDF; See all research at the end. One column on phones, poster after the text.
 - Arrows only on links that open in a new tab or another site (↗: Open the full image, Open the story map, Open PDF, View the code on GitHub). Links within the site (See all maps, Read all research, Back to top) have no arrow.
 - Few boxes: the facts card under the hero and the map mats stay; Skills and Contact sit on the page without boxes. No icon circles in the contact list (the facts card keeps its yellow icons, the owner's choice).
 - From the Unslop skill (polish mode): font weights 400 to 600 only (no 650 or 700), spacing values on a 4px grid (2px only inside small controls), no period at the end of one-sentence intros, taglines, labels or buttons, no zoom on hover (gallery photos brighten slightly instead), the hero background fades in without scaling.

@@ -1,7 +1,7 @@
 # Page generator for sabbir0sojib.github.io. Run: python3 .impeccable/build-pages.py
 import os, re, glob, datetime, json, html as _html
 OUT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))   # the repository folder
-VER = "20261210a"   # bump to force browsers to load new CSS/JS
+VER = "20261212a"   # bump to force browsers to load new CSS/JS
 NAV = [("index.html","Profile"),("research.html","Research"),("projects.html","Projects"),("maps.html","Maps"),("gallery.html","Gallery"),("fun.html","Fun")]
 CUR = ' aria-current="page"'
 SITE = "https://sabbir0sojib.github.io/"
@@ -36,6 +36,20 @@ FOOTER_TEXT = _html.escape(_SITE_TEXT.get("footer") or "")
 def slug(t):
     """Page name for a map, the same rule as mapSlug() in assets/js/site.js."""
     return re.sub(r"[^a-z0-9]+", "-", str(t).lower().replace("&", " and ")).strip("-")
+
+OWNER_CITE = "Islam, M.S."
+MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
+def research_slug(r):
+    """Page name for a research item: the first 8 words of its title and its year (the same rule as researchSlug() in site.js)."""
+    words = [w for w in slug(r.get("title", "")).split("-") if w][:8]
+    year = re.sub(r"[^0-9]", "", str(r.get("year", "")))
+    return "-".join(words + ([year] if year else []))
+def nice_date(r):
+    m = re.fullmatch(r"(\d{4})-(\d{2})-(\d{2})", str(r.get("date") or ""))
+    return f"{MONTHS[int(m[2]) - 1]} {int(m[3])}, {m[1]}" if m else str(r.get("year", ""))
+def split_authors(text):
+    """ "Ali, M.Y., Islam, M.S., and Islam, M.R." -> ["Ali, M.Y.", "Islam, M.S.", "Islam, M.R."] """
+    return [a.strip() for a in re.findall(r"[A-Z][\w'\- ]*?,\s*(?:[A-Z]\.\s*)+", text or "")]
 
 def newest_first(items):
     key = lambda x: str(x.get("date") or (str(x.get("year") or "0000")[:4] + "-12-31"))
@@ -74,6 +88,7 @@ def person_jsonld():
         "affiliation": {"@type": "CollegeOrUniversity", "name": "Pabna University of Science and Technology"},
         "address": {"@type": "PostalAddress", "addressLocality": "Pabna", "addressCountry": "BD"},
         "knowsAbout": ["GIS", "Remote sensing", "Cartography"] + p.get("interests", []),
+        "knowsLanguage": [str(x).split(",")[0].strip() for x in p.get("languages", []) if str(x).strip()],
         "award": [f'{a.get("text", "")} ({a.get("year", "")})'.replace(" ()", "") for a in p.get("awards", []) if a.get("text")],
         "sameAs": [u for u in (orcid, p.get("linkedin"), p.get("github"), p.get("scholar"), p.get("researchgate"), p.get("academia")) if u],
     }
@@ -90,7 +105,7 @@ ARROW = icon("arrow")
 
 def page(fname, title, desc, body, extra_head="", extra_js="", og=None):
     url = SITE if fname in ("index.html", "404.html") else SITE + fname
-    here = "maps.html" if fname.startswith("maps/") else fname
+    here = "maps.html" if fname.startswith("maps/") else "research.html" if fname.startswith("research/") else fname
     nav = "\n".join(f'          <a href="{h}"{CUR if h==here else ""}>{t}</a>' for h,t in NAV)
     og_img, og_w, og_h, og_alt = og or (SHARE, 1200, 630, "Md Sabbir Islam, Remote Sensing and Geospatial Deep Learning")
     foot_nav = "\n".join(f'          <li><a href="{h}">{t}</a></li>' for h,t in NAV)
@@ -255,6 +270,7 @@ def research_jsonld():
                "creativeWorkStatus": r.get("status", ""), "about": r.get("note", ""),
                "isPartOf": {"@type": "CreativeWork", "name": r.get("venue", "")}}
         if r.get("link"): art["url"] = r["link"]
+        if str(r.get("abstract") or "").strip(): art["url"] = SITE + "research/" + research_slug(r) + ".html"
         full = lambda v: v if str(v).startswith("http") else SITE + str(v).lstrip("/")
         if r.get("poster"): art["image"] = full(r["poster"])
         if r.get("pdf"): art["encoding"] = {"@type": "MediaObject", "contentUrl": full(r["pdf"]), "encodingFormat": "application/pdf"}
@@ -663,6 +679,107 @@ def map_pages():
     return maps
 MAP_PAGES = map_pages()
 
+# ======================= One page per paper or poster that has an abstract =======================
+def research_pages():
+    items = [r for r in newest_first(content("research")) if str(r.get("abstract") or "").strip()]
+    os.makedirs(os.path.join(OUT, "research"), exist_ok=True)
+    made = set()
+    full = lambda v: v if str(v).startswith("http") else SITE + str(v).lstrip("/")
+    e = lambda v: _html.escape(str(v), quote=True)
+    for r in items:
+        name = research_slug(r)
+        if not name or name + ".html" in made:
+            print(f'WARNING: research item "{r.get("title")}" gets the page name "research/{name}.html", which is empty or used by another item.')
+        made.add(name + ".html")
+        url = SITE + "research/" + name + ".html"
+        title, venue = str(r.get("title", "")).strip(), str(r.get("venue", "")).strip()
+        year, status = str(r.get("year", "")).strip(), str(r.get("status", "")).strip()
+        conf = venue.split(", ")[0] if venue else ""
+        kind = "poster" if "poster" in status.lower() else "paper"
+        abstract = " ".join(str(r["abstract"]).split())
+        keywords = [k.strip() for k in re.split(r"[;,]", str(r.get("keywords") or "")) if k.strip()]
+        authors = str(r.get("authors") or "").strip()
+        names = split_authors(authors)
+        bold = lambda t: e(t).replace(e(OWNER_CITE), f"<b>{e(OWNER_CITE)}</b>")
+        cite_plain = " ".join(filter(None, [authors, f"({year})." if year else "", title.rstrip(".") + ".", (venue.rstrip(".") + ".") if venue else ""]))
+        cite_html = " ".join(filter(None, [bold(authors), f"({e(year)})." if year else "", e(title.rstrip(".")) + ".", f"<i>{e(venue.rstrip('.'))}</i>." if venue else ""]))
+        lede = f"{status or 'Presented'} at {conf}, {nice_date(r)}" if conf else nice_date(r)
+        lede_html = re.sub(r"(\([^()]{1,24}\))", r'<span class="nowrap">\1</span>', e(lede))   # keep "(ICPS-2026)" on one line
+        poster, pdf, link = str(r.get("poster") or ""), str(r.get("pdf") or ""), str(r.get("link") or "").strip()
+        side = ""
+        if poster:
+            pimg = "/" + poster.lstrip("/"); pw, ph = image_dims(pimg)
+            side += f"""
+        <figure class="shot paper__poster">
+          <button class="mat shot__btn" type="button" data-lightbox="p0" aria-label="Open the {kind} full size">
+            <img src="{e(pimg)}" width="{pw}" height="{ph}"{small_srcset(pimg, pw, "(max-width: 820px) 92vw, 320px")} alt="{e(kind.capitalize() + ': ' + title)}">
+            <span class="shot__zoom" aria-hidden="true">{icon("expand")}View full size</span>
+          </button>
+          <figcaption hidden><span class="shot__title">{e(title)}</span><span class="shot__meta">{e(venue)}</span></figcaption>
+        </figure>"""
+        btns = ""
+        if pdf: btns += f'<a class="pill" href="/{e(pdf.lstrip("/"))}" target="_blank" rel="noopener">Open PDF{ARROW}</a><a class="btn" href="/{e(pdf.lstrip("/"))}" download>Download PDF</a>'
+        if re.match(r"^https?://", link, re.I): btns += f'<a class="btn" href="{e(link)}" target="_blank" rel="noopener">Read the paper{ARROW}</a>'
+        if btns: side += f'\n        <p class="btn-row paper__actions">{btns}</p>'
+        kw_html = f'\n          <p class="paper__keywords"><span class="paper__label">Keywords</span>{e("; ".join(keywords))}</p>' if keywords else ""
+        copy = (f'<button class="copy" type="button" data-copy="{e(cite_plain)}" aria-label="Copy the citation">'
+                f'{icon("copy", "i i--copy")}{icon("check", "i i--check")}<span class="copy__label">Copy</span></button>')
+        body = f"""    <div class="band">
+      <div class="wrap">
+        <header class="page-head page-head--compact page-head--paper">
+          <h1 class="page-head__title">{e(title)}</h1>
+          <p class="page-head__lede">{lede_html}</p>
+        </header>
+      </div>
+    </div>
+    <div class="wrap paper">
+      <div class="paper__text">
+        <p class="paper__authors">{bold(authors)}</p>
+        <section aria-labelledby="abstract">
+          <h2 class="sec-title" id="abstract">Abstract</h2>
+          <p class="paper__abstract">{e(abstract)}</p>{kw_html}
+        </section>
+        <section aria-labelledby="cite">
+          <h2 class="sec-title" id="cite">Cite this {kind}</h2>
+          <div class="paper__cite"><p>{cite_html}</p>{copy}</div>
+        </section>
+      </div>
+      <aside class="paper__side" aria-label="Poster and files">{side}
+      </aside>
+    </div>
+    <div class="wrap"><p class="paper__back"><a class="more-link" href="research.html">See all research</a></p></div>
+
+{LIGHTBOX}"""
+        # Google Scholar reads these citation_ tags (its inclusion guidelines); the abstract is on the page
+        metas = [("citation_title", title)] + [("citation_author", n) for n in names]
+        metas.append(("citation_publication_date", str(r.get("date") or year).replace("-", "/")))
+        if str(r.get("type", "")).lower() == "conference" and conf: metas.append(("citation_conference_title", conf))
+        if pdf: metas.append(("citation_pdf_url", full(pdf)))
+        metas += [("citation_abstract_html_url", url), ("citation_language", "en")]
+        if keywords: metas.append(("citation_keywords", "; ".join(keywords)))
+        head = "".join(f'  <meta name="{k}" content="{e(v)}">\n' for k, v in metas if v)
+        art = {"@context": "https://schema.org", "@type": "ScholarlyArticle", "headline": title, "name": title, "abstract": abstract,
+               "author": [AUTHOR if n == OWNER_CITE else {"@type": "Person", "name": n} for n in names] or AUTHOR,
+               "datePublished": r.get("date") or year, "inLanguage": "en", "url": url, "creativeWorkStatus": status,
+               "isPartOf": {"@type": "CreativeWork", "name": venue}, "keywords": "; ".join(keywords)}
+        if poster: art["image"] = full(poster)
+        if pdf: art["encoding"] = {"@type": "MediaObject", "contentUrl": full(pdf), "encodingFormat": "application/pdf"}
+        crumbs = {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
+            {"@type": "ListItem", "position": 1, "name": "Home", "item": SITE},
+            {"@type": "ListItem", "position": 2, "name": "Research", "item": SITE + "research.html"},
+            {"@type": "ListItem", "position": 3, "name": title, "item": url}]}
+        ptitle = title.split(":")[0].strip() if len(title) > 70 and ":" in title else title
+        if len(ptitle) <= 46: ptitle += " | Md Sabbir Islam"
+        desc = clip(f"{kind.capitalize()} by Md Sabbir Islam" + (f" at {conf}" if conf else "") + f": {abstract}")
+        og = (full(poster), *image_dims("/" + poster.lstrip("/")), e(kind.capitalize() + ": " + title)) if poster else None
+        html = page("research/" + name + ".html", e(ptitle), e(desc), body,
+                    extra_head=head + ld({k: v for k, v in art.items() if v}) + ld(crumbs), og=og)
+        write("research/" + name + ".html", absolutize(html))
+    for old in glob.glob(os.path.join(OUT, "research", "*.html")):
+        if os.path.basename(old) not in made: os.remove(old)
+    return items
+RESEARCH_PAGES = research_pages()
+
 # ======================= Sitemap and robots.txt for search engines =======================
 today = datetime.date.today().isoformat()
 def images_for(h):
@@ -685,6 +802,8 @@ def map_date(m):
     return max(d, GEN_DATE)   # a page also changes when its template changes
 urls = "\n".join(f"  <url><loc>{SITE if h == 'index.html' else SITE + h}</loc><lastmod>{changed(*PAGE_SOURCES.get(h, ['content']), GEN)}</lastmod>{images_for(h)}</url>" for h, _ in NAV)
 urls += "".join(f"\n  <url><loc>{SITE}maps/{slug(m['title'])}.html</loc><lastmod>{map_date(m)}</lastmod>\n    <image:image><image:loc>{_html.escape(SITE + m['image'].lstrip('/'))}</image:loc></image:image>\n  </url>" for m in MAP_PAGES)
+urls += "".join(f"\n  <url><loc>{SITE}research/{research_slug(r)}.html</loc><lastmod>{max(changed('content/research.json'), GEN_DATE)}</lastmod>"
+                + (f"\n    <image:image><image:loc>{_html.escape(SITE + str(r['poster']).lstrip('/'))}</image:loc></image:image>" if r.get("poster") else "") + "\n  </url>" for r in RESEARCH_PAGES)
 write("sitemap.xml", f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n{urls}\n</urlset>\n')
 # llms.txt: a plain summary of the site for AI search tools (ChatGPT, Perplexity, Google AI Overviews)
 def llms_txt():
@@ -699,11 +818,12 @@ def llms_txt():
         lines.append(f"- [{m['title']}]({SITE}maps/{slug(m['title'])}.html): " + clip(m.get("description", ""), 150))
     lines += ["", "## Research", ""]
     for r in newest_first(content("research")):
-        lines.append(f"- {r.get('title')} ({r.get('year', '')}, {r.get('status') or r.get('type', '')})")
+        page_url = f"{SITE}research/{research_slug(r)}.html" if str(r.get("abstract") or "").strip() else ""
+        lines.append((f"- [{r.get('title')}]({page_url})" if page_url else f"- {r.get('title')}") + f" ({r.get('year', '')}, {r.get('status') or r.get('type', '')})")
     lines += ["", "## Contact", ""] + ([f"- Email: {EMAIL}"] if EMAIL else []) + ([f"- ORCID: {ORCID}"] if ORCID else []) + [""]
     return "\n".join(lines)
 write("llms.txt", llms_txt())
 # The same pages as a plain list: Google also accepts a .txt sitemap (a backup when the XML one is slow to be read)
-write("sitemap.txt", "\n".join([SITE if h == "index.html" else SITE + h for h, _ in NAV] + [f"{SITE}maps/{slug(m['title'])}.html" for m in MAP_PAGES]) + "\n")
+write("sitemap.txt", "\n".join([SITE if h == "index.html" else SITE + h for h, _ in NAV] + [f"{SITE}maps/{slug(m['title'])}.html" for m in MAP_PAGES] + [f"{SITE}research/{research_slug(r)}.html" for r in RESEARCH_PAGES]) + "\n")
 write("robots.txt", f"User-agent: *\nAllow: /\n\nSitemap: {SITE}sitemap.xml\n")
 print("pages written")

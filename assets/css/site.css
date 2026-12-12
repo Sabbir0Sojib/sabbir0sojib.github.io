@@ -315,6 +315,30 @@ cite { font-style: normal; }
 .mapfacts dd { color: var(--ink); line-height: 1.5; }
 .mapabout__use { margin-top: 20px; color: var(--muted); font-size: 0.9375rem; max-width: 66ch; }
 .mapabout__use a { color: var(--accent); }
+
+/* ---------- Paper or poster page (research/<name>.html): abstract and citation, poster at the side ---------- */
+.page-head--paper .page-head__title { font-size: clamp(1.75rem, 1.3rem + 1.6vw, 2.5rem); line-height: 1.15; max-width: 38ch; }
+.nowrap { white-space: nowrap; }
+.paper { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 320px); gap: clamp(32px, 5vw, 72px); align-items: start; }
+.paper__authors { font-family: var(--serif); font-size: 1.1875rem; color: var(--ink-2); margin-bottom: 36px; }
+.paper__authors b { font-weight: 600; color: var(--ink); }
+.paper section + section { margin-top: 48px; }
+.paper .sec-title { margin-bottom: 16px; }
+.paper__abstract { color: var(--ink-2); line-height: 1.7; max-width: 68ch; }
+.paper__keywords { margin-top: 16px; color: var(--muted); font-size: 0.9375rem; max-width: 68ch; }
+.paper__label { font-weight: 600; color: var(--ink-2); margin-right: 8px; }
+.paper__cite { display: flex; align-items: flex-start; gap: 16px; max-width: 72ch; }
+.paper__cite p { font-family: var(--serif); font-size: 1.0625rem; line-height: 1.6; color: var(--ink-2); }
+.paper__cite b { font-weight: 600; color: var(--ink); }
+.paper__side { position: sticky; top: calc(var(--header-h) + 24px); display: grid; gap: 16px; }
+.paper__poster { margin: 0; }
+.paper__poster .mat { padding: 12px; }
+.paper__poster img { width: 100%; height: auto; box-shadow: var(--print-shadow); }
+.paper__back { margin: 48px 0 clamp(48px, 6vw, 80px); }
+@media (max-width: 820px) {
+  .paper { grid-template-columns: 1fr; }
+  .paper__side { position: static; max-width: 360px; }
+}
 @media (max-width: 560px) { .mapfacts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 20px; } }
 
 /* ---------- Home: hero ---------- */

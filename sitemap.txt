@@ -23,3 +23,5 @@ https://sabbir0sojib.github.io/maps/surface-water-temperature-pabna-district.htm
 https://sabbir0sojib.github.io/maps/flood-delineation-sylhet-and-sunamganj-2023.html
 https://sabbir0sojib.github.io/maps/groundwater-depth-pabna-district.html
 https://sabbir0sojib.github.io/maps/stream-order-of-the-padma-river-basin.html
+https://sabbir0sojib.github.io/research/land-use-and-hourly-traffic-congestion-on-major-2026.html
+https://sabbir0sojib.github.io/research/urban-tree-cover-detection-using-uav-remote-sensing-2026.html

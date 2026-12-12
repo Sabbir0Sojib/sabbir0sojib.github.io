@@ -59,6 +59,16 @@
   function safeUrl(u) { u = String(u || "").trim(); return /^(https?:\/\/|mailto:|\/|#|[a-z0-9_.\/-]+$)/i.test(u) && !/^(javascript|data|vbscript):/i.test(u) ? u : "#"; }
   // Each map has its own page, maps/<name>.html, made by the page generator with the same naming rule.
   function mapSlug(t) { return String(t || "").toLowerCase().replace(/&/g, " and ").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, ""); }
+  // Papers and posters with an abstract have their own page, research/<name>.html, made by the page generator:
+  // the first 8 words of the title and the year (the same rule as research_slug() in build-pages.py).
+  function researchSlug(r) {
+    var words = mapSlug(r.title).split("-").filter(Boolean).slice(0, 8), year = String(r.year || "").replace(/[^0-9]/g, "");
+    return words.concat(year ? [year] : []).join("-");
+  }
+  function researchTitle(r) {
+    if (String(r.abstract || "").trim()) return '<a href="' + esc(ROOT + "research/" + researchSlug(r) + ".html") + '">' + esc(r.title) + "</a>";
+    return r.link ? '<a href="' + esc(safeUrl(r.link)) + '" target="_blank" rel="noopener">' + esc(r.title) + "</a>" : esc(r.title);
+  }
   function mapLink(m) { return '<a class="shot__link" href="' + ROOT + "maps/" + mapSlug(m.title) + '.html">' + esc(m.title) + "</a>"; }
   var cache = {};
   function load(name) {
@@ -180,7 +190,7 @@
   function renderHomeResearch(el, all) {
     el.innerHTML = newestFirst(all).slice(0, 3).map(function (r) {
       var done = /presented|published|accepted/i.test(r.status || "");
-      var title = r.link ? '<a href="' + esc(safeUrl(r.link)) + '" target="_blank" rel="noopener">' + esc(r.title) + "</a>" : esc(r.title);
+      var title = researchTitle(r);
       return '<li class="cite"><p class="cite__meta"><span class="num">' + esc(r.year) + "</span><span>" + esc(TYPE_LABEL[r.type] || TYPE_LABEL.other) + "</span>" +
         (r.status ? '<span class="status' + (done ? " status--done" : "") + '">' + esc(r.status) + "</span>" : "") + "</p>" +
         '<p class="cite__title">' + title + "</p>" +
@@ -219,7 +229,7 @@
         '<ol class="publist">' + items.map(function (r, i) {
           var done = /presented|published|accepted/i.test(r.status || "");
           var status = r.status ? ' <span class="status' + (done ? " status--done" : "") + '">' + esc(r.status) + "</span>" : "";
-          var title = r.link ? '<a href="' + esc(safeUrl(r.link)) + '" target="_blank" rel="noopener">' + esc(r.title) + "</a>" : esc(r.title);
+          var title = researchTitle(r);
           var pdf = r.pdf ? esc(safeUrl(r.pdf)) : "";
           var actions = pdf ? '<p class="pub__actions"><a class="link" href="' + pdf + '" target="_blank" rel="noopener">Open PDF' + icon("arrow") + "</a>" +
             '<a class="link" href="' + pdf + '" download>Download PDF</a></p>' : "";

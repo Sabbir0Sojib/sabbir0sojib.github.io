@@ -109,6 +109,10 @@ content:
       - { name: link, label: "Link to paper or DOI (optional)", type: string }
       - { name: poster, label: "Poster or slide image (optional; shown as a preview that opens full screen)", type: image }
       - { name: pdf, label: "PDF of the paper or poster (optional; adds Open PDF and Download PDF)", type: file }
+      - name: abstract
+        label: "Abstract (optional; gives this item its own page, which Google Scholar can list)"
+        type: text
+      - { name: keywords, label: "Keywords (optional, separated by semicolons)", type: string }
 
   - name: gallery
     label: Gallery (photos)

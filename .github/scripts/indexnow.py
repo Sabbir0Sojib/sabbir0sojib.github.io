@@ -17,10 +17,10 @@ key = keys[0][:-4]
 before = sys.argv[1] if len(sys.argv) > 1 else ""
 files = []
 if before and subprocess.run(["git", "cat-file", "-e", before], capture_output=True).returncode == 0:
-    out = subprocess.run(["git", "diff", "--name-only", before, "HEAD", "--", ":(glob)*.html", ":(glob)maps/*.html"], capture_output=True, text=True).stdout
+    out = subprocess.run(["git", "diff", "--name-only", before, "HEAD", "--", ":(glob)*.html", ":(glob)maps/*.html", ":(glob)research/*.html"], capture_output=True, text=True).stdout
     files = [f for f in out.split() if os.path.exists(f)]
 else:
-    files = glob.glob("*.html") + glob.glob("maps/*.html")
+    files = glob.glob("*.html") + glob.glob("maps/*.html") + glob.glob("research/*.html")
 skip = {"404.html", "maps/index.html"}
 urls = sorted({SITE if f == "index.html" else SITE + f for f in files if f not in skip and not f.startswith("google")})
 if not urls:
