@@ -80,6 +80,8 @@ History of how this site was built, what was tried and why things are the way th
 
 73. **Urban trees paper accepted.** International Journal of Applied Earth Observation and Geoinformation, decision "Accept" on 2026-12-13 (submitted 2026-08-28), from the owner's journal screenshot; status Accepted, title now ends "of Bangladesh" as in the journal system. No date added, at the owner's word. The owner asked that the drone image resolution not be written anywhere, so "3 cm" and "5 cm" were removed from the notes and the ETSD abstract.
 
+74. **Urban trees paper summary removed** at the owner's request; he will send the final paper (abstract and DOI to add then).
+
 ## Open items
 
 - Gallery: EFAST and ICLESSD certificate photos came through chat at 480 to 800 px; full-size originals would be sharper.
