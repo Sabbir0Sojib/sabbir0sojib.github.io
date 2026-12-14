@@ -1,7 +1,7 @@
 # Page generator for sabbir0sojib.github.io. Run: python3 .impeccable/build-pages.py
 import os, re, glob, datetime, json, html as _html
 OUT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))   # the repository folder
-VER = "20261212c"   # bump to force browsers to load new CSS/JS
+VER = "20261214a"   # bump to force browsers to load new CSS/JS
 NAV = [("index.html","Profile"),("research.html","Research"),("projects.html","Projects"),("maps.html","Maps"),("gallery.html","Gallery"),("fun.html","Fun")]
 CUR = ' aria-current="page"'
 SITE = "https://sabbir0sojib.github.io/"
@@ -765,6 +765,8 @@ def research_pages():
         if pdf: btns += f'<a class="pill" href="/{e(pdf.lstrip("/"))}" target="_blank" rel="noopener">Open PDF{ARROW}</a><a class="btn" href="/{e(pdf.lstrip("/"))}" download>Download PDF</a>'
         if re.match(r"^https?://", link, re.I): btns += f'<a class="btn" href="{e(link)}" target="_blank" rel="noopener">Read the paper{ARROW}</a>'
         if btns: side += f'\n        <p class="btn-row paper__actions">{btns}</p>'
+        abs_pdf = str(r.get("abstract_pdf") or "").strip()
+        if abs_pdf: side += f'\n        <p class="paper__more"><a class="link" href="/{e(abs_pdf.lstrip("/"))}" target="_blank" rel="noopener">Abstract book page (PDF){ARROW}</a></p>'
         about = (f'''
         <section aria-labelledby="abstract">
           <h2 class="sec-title" id="abstract">Abstract</h2>

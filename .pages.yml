@@ -110,6 +110,7 @@ content:
       - { name: link, label: "Link to paper or DOI (optional)", type: string }
       - { name: poster, label: "Poster or slide image (optional; shown as a preview that opens full screen)", type: image }
       - { name: pdf, label: "PDF of the paper or poster (optional; adds Open PDF and Download PDF)", type: file }
+      - { name: abstract_pdf, label: "Abstract book page, PDF (optional; adds an Abstract PDF link)", type: file }
       - name: abstract
         label: "Abstract (optional; shown on this item's own page, and lets Google Scholar list it)"
         type: text

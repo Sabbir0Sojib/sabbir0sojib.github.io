@@ -325,7 +325,8 @@ cite { font-style: normal; }
 .paper__authors b { font-weight: 600; color: var(--ink); }
 .paper section + section { margin-top: 48px; }
 .paper .sec-title { margin-bottom: 16px; }
-.paper__abstract { color: var(--ink-2); line-height: 1.7; max-width: 68ch; }
+.paper__abstract { color: var(--ink-2); line-height: 1.7; max-width: 68ch; text-align: justify; hyphens: auto; }
+.paper__more { margin-top: 16px; }
 .paper__keywords { margin-top: 16px; color: var(--muted); font-size: 0.9375rem; max-width: 68ch; }
 .paper__label { font-weight: 600; color: var(--ink-2); margin-right: 8px; }
 .paper__cite { display: flex; align-items: flex-start; gap: 16px; max-width: 72ch; }

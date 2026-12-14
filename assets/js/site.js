@@ -233,8 +233,10 @@
           var status = r.status ? ' <span class="status' + (done ? " status--done" : "") + '">' + esc(r.status) + "</span>" : "";
           var title = researchTitle(r);
           var pdf = r.pdf ? esc(safeUrl(r.pdf)) : "";
-          var actions = pdf ? '<p class="pub__actions"><a class="link" href="' + pdf + '" target="_blank" rel="noopener">Open PDF' + icon("arrow") + "</a>" +
-            '<a class="link" href="' + pdf + '" download>Download PDF</a></p>' : "";
+          var apdf = r.abstract_pdf ? esc(safeUrl(r.abstract_pdf)) : "";
+          var actions = pdf || apdf ? '<p class="pub__actions">' + (pdf ? '<a class="link" href="' + pdf + '" target="_blank" rel="noopener">Open PDF' + icon("arrow") + "</a>" +
+            '<a class="link" href="' + pdf + '" download>Download PDF</a>' : "") +
+            (apdf ? '<a class="link" href="' + apdf + '" target="_blank" rel="noopener">Abstract PDF' + icon("arrow") + "</a>" : "") + "</p>" : "";
           var poster = r.poster ? '<figure class="shot pub__poster"><button class="mat shot__btn" type="button" data-lightbox="r' + g[0] + i + '" aria-label="View the poster: ' + esc(r.title) + '">' +
             '<img src="' + esc(src(r.poster)) + '"' + dims(r.poster) + small(r.poster, "(max-width: 640px) 180px, 160px") + ' alt="Poster: ' + esc(r.title) + '" loading="lazy">' +
             '<span class="shot__zoom" aria-hidden="true">' + icon("expand") + "View</span></button>" +

@@ -82,6 +82,8 @@ History of how this site was built, what was tried and why things are the way th
 
 74. **Urban trees paper summary removed** at the owner's request; he will send the final paper (abstract and DOI to add then).
 
+75. **ICPS-2026 abstract book page added** (page 234 of 730, paper ID 136) as a new optional field `abstract_pdf`: "Abstract book page (PDF)" on the paper page, "Abstract PDF" in the Research list; the poster PDF stays. Abstract text is now justified, as in the PDF, at the owner's request.
+
 ## Open items
 
 - Gallery: EFAST and ICLESSD certificate photos came through chat at 480 to 800 px; full-size originals would be sharper.
