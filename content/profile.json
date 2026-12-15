@@ -4,7 +4,6 @@
   "bio": "Remote sensing researcher at PUST, Bangladesh. I map trees, floods and cyclones with drones, satellites and deep learning.",
   "photo": "/assets/img/sabbir-portrait.jpg",
   "photo_alt": "Md Sabbir Islam at the ICLESSD-2025 conference, Jagannath University, Dhaka",
-  "photo_caption": "",
   "facts": [
     {
       "label": "Studying",
@@ -24,8 +23,8 @@
     {
       "label": "Based in",
       "value": "Pabna, Bangladesh",
-      "icon": "place",
-      "note": "24.0° N, 89.2° E"
+      "note": "24.0° N, 89.2° E",
+      "icon": "place"
     }
   ],
   "emails": [
@@ -56,7 +55,7 @@
     {
       "when": "2026",
       "title": "B.Sc. (Honours) in Geography and Environment",
-      "detail": "Pabna University of Science and Technology. CGPA 3.56 / 4.00 across seven semesters; coursework completed, final result awaited."
+      "detail": "Pabna University of Science and Technology. CGPA 3.59 / 4.00 across seven semesters; coursework completed, final result awaited."
     },
     {
       "when": "2025 to present",
