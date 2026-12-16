@@ -343,13 +343,13 @@
     });
     var n = 0;
     el.innerHTML = groups.map(function (grp) {
-      var count = Math.min(grp.items.length, 6);
+      var count = Math.min(grp.items.length, 7);
       return '<section class="album"><h2 class="album__title">' + esc(grp.name) + "</h2>" +
         '<div class="album__grid" data-n="' + count + '">' + grp.items.map(function (g) {
           var i = n++, j = grp.items.indexOf(g);
           var pos = { top: "50% 15%", bottom: "50% 85%" }[g.focus] || "";
           // the lead photo (and pairs, which fill two rows) is wide on phones; the others take half the width
-          var wide = count === 2 || (j === 0 && [1, 3, 4, 5].indexOf(count) >= 0);
+          var wide = count === 2 || (j === 0 && [1, 3, 4, 5, 7].indexOf(count) >= 0);
           return '<figure class="shot album__item"><button class="shot__btn" type="button" data-lightbox="g' + i + '" aria-label="View photo: ' + esc(g.title || grp.name) + '">' +
             '<img src="' + esc(src(g.image)) + '"' + dims(g.image) + small(g.image, wide ? "(max-width: 899px) 92vw, 560px" : "(max-width: 899px) 50vw, 460px") + ' alt="' + esc(g.alt || g.title) + '" loading="lazy"' + (pos ? ' style="object-position:' + pos + '"' : "") + ">" +
             '<span class="shot__zoom" aria-hidden="true">' + icon("expand") + "View</span></button>" +

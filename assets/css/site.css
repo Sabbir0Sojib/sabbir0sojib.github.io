@@ -590,6 +590,7 @@ cite { font-style: normal; }
 .album__grid[data-n="4"] > :first-child,
 .album__grid[data-n="5"] > :first-child { grid-column: span 2; grid-row: span 2; }
 .album__grid[data-n="4"] > :last-child { grid-column: span 2; }
+.album__grid[data-n="7"] > :first-child { grid-column: span 2; grid-row: span 2; }
 @media (min-width: 900px) {
   .album { grid-template-columns: 240px minmax(0, 1fr); gap: 40px; align-items: start; }
   .album__title { position: sticky; top: calc(var(--header-h) + 28px); padding-top: 4px; }
@@ -603,6 +604,8 @@ cite { font-style: normal; }
   .album__grid[data-n="4"] > :nth-child(2) { grid-column: span 2; }
   .album__grid[data-n="4"] > :last-child { grid-column: auto; }
   .album__grid[data-n="6"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  /* Seven: a lead photo with four beside it, then two wide ones */
+  .album__grid[data-n="7"] > :nth-child(n+6) { grid-column: span 2; }
 }
 .gallery__empty { color: var(--muted); padding: 24px 0; }
 

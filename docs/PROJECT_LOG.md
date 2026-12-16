@@ -84,6 +84,8 @@ History of how this site was built, what was tried and why things are the way th
 
 75. **ICPS-2026 abstract book page added** (page 234 of 730, paper ID 136) as a new optional field `abstract_pdf`: "Abstract book page (PDF)" on the paper page, "Abstract PDF" in the Research list; the poster PDF stays. Abstract text is now justified, as in the PDF, at the owner's request.
 
+76. **ICPS-2026 photos in the Gallery.** Seven photos from Sylhet, first group (newest event): the poster talk leads, then the inaugural screen, the SUST sign, the team at the banners, the sponsors board, and the stage and all-participants photos as two wide tiles. New seven-photo layout (`data-n="7"`: lead 2 by 2 with four beside it, then two wide). The banners confirm the name "International Conference of Physical Sciences".
+
 ## Open items
 
 - Gallery: EFAST and ICLESSD certificate photos came through chat at 480 to 800 px; full-size originals would be sharper.
@@ -92,5 +94,5 @@ History of how this site was built, what was tried and why things are the way th
 - Images for: sea level rise, earthquake hazard, LULC Dhaka, Nepal flood before/after, Landsat mosaic, Landsat harmonic model.
 - Thesis figures for the Research page, if the owner wants them.
 - The crop suitability image title has a typo ("Banlgladesh") in the owner's original file.
-- Owner to confirm: co-supervisor name form (Dr. Md. Rahedul Islam or D. Eng. Md Rahedul Islam); submission months for the two manuscripts under review; ICPS conference name (of or on Physical Sciences).
+- Owner to confirm: co-supervisor name form (Dr. Md. Rahedul Islam or D. Eng. Md Rahedul Islam); submission months for the two manuscripts under review.
 - Check the wind project "stat" value (added when the site had a story layout; currently not displayed).
