@@ -338,8 +338,10 @@
     var groups = [], byName = {};
     list.filter(function (g) { return g && g.image; }).forEach(function (g) {
       var name = String(g.event || "").trim() || "More photos";
-      if (!byName[name]) { byName[name] = { name: name, items: [] }; groups.push(byName[name]); }
-      byName[name].items.push(g);
+      // "ICPS 2026, Sylhet" and "ICPS-2026, sylhet" are the same event: match without case, spaces or hyphens
+      var key = name.toLowerCase().replace(/[^a-z0-9]+/g, "");
+      if (!byName[key]) { byName[key] = { name: name, items: [] }; groups.push(byName[key]); }
+      byName[key].items.push(g);
     });
     var n = 0;
     el.innerHTML = groups.map(function (grp) {
@@ -364,7 +366,11 @@
   var THEME_LABEL = { hazard: "Hazards and climate", water: "Water", land: "Land and terrain", city: "Cities" };
 
   // Newest first by date (YYYY-MM-DD); items with only a year come after the dated items of that year.
-  function sortKey(x) { return x.date ? String(x.date) : (String(x.year || "0000").slice(0, 4) + "-00"); }
+  // An optional "updated" date (research: accepted, published...) moves an item up without showing a date.
+  function sortKey(x) {
+    var k = x.date ? String(x.date) : (String(x.year || "0000").slice(0, 4) + "-00"), u = String(x.updated || "");
+    return u > k ? u : k;
+  }
   function newestFirst(list) {
     return list.map(function (x, i) { return { x: x, i: i }; }).sort(function (a, b) {
       var ka = sortKey(a.x), kb = sortKey(b.x);

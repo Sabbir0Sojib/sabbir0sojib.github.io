@@ -1,7 +1,7 @@
 # Page generator for sabbir0sojib.github.io. Run: python3 .impeccable/build-pages.py
 import os, re, glob, datetime, json, html as _html
 OUT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))   # the repository folder
-VER = "20261216a"   # bump to force browsers to load new CSS/JS
+VER = "20261218a"   # bump to force browsers to load new CSS/JS
 NAV = [("index.html","Profile"),("research.html","Research"),("projects.html","Projects"),("maps.html","Maps"),("gallery.html","Gallery"),("fun.html","Fun")]
 CUR = ' aria-current="page"'
 SITE = "https://sabbir0sojib.github.io/"
@@ -61,7 +61,8 @@ def split_authors(text):
 
 def newest_first(items):
     """Newest first by date; items with only a year come after the dated items of that year (same as newestFirst() in site.js)."""
-    key = lambda x: str(x.get("date") or (str(x.get("year") or "0000")[:4] + "-00"))
+    base = lambda x: str(x.get("date") or (str(x.get("year") or "0000")[:4] + "-00"))
+    key = lambda x: max(base(x), str(x.get("updated") or ""))   # optional "updated" date moves an item up, unseen
     return [x for _, x in sorted(enumerate(items), key=lambda p: (key(p[1]), -p[0]), reverse=True)]
 
 def ld(data):
@@ -394,7 +395,7 @@ def gallery_desc():
     events = []
     for g in content("gallery"):
         ev = str(g.get("event") or "").split(",")[0].strip()
-        if ev and ev not in events: events.append(ev)
+        if ev and re.sub(r"[^a-z0-9]+", "", ev.lower()) not in [re.sub(r"[^a-z0-9]+", "", x.lower()) for x in events]: events.append(ev)
     lead, text = "Conference and fieldwork photos of Md Sabbir Islam", ""
     for i in range(len(events), 0, -1):
         text = lead + ": " + ", ".join(events[:i]) + (", and more." if i < len(events) else ".")

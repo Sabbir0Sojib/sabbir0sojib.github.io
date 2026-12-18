@@ -91,6 +91,7 @@ content:
     fields:
       - { name: year, label: Year, type: string }
       - { name: date, label: "Date (optional; sets the order, newest first)", type: date }
+      - { name: updated, label: "Last update (optional; not shown, moves the item up, for example the day it was accepted or published)", type: date }
       - name: type
         label: Type
         type: select

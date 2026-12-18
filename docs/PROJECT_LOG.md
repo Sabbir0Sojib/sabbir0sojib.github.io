@@ -86,6 +86,8 @@ History of how this site was built, what was tried and why things are the way th
 
 76. **ICPS-2026 photos in the Gallery.** Seven photos from Sylhet, first group (newest event): the poster talk leads, then the inaugural screen, the SUST sign, the team at the banners, the sponsors board, and the stage and all-participants photos as two wide tiles. New seven-photo layout (`data-n="7"`: lead 2 by 2 with four beside it, then two wide). The banners confirm the name "International Conference of Physical Sciences".
 
+77. **Gallery group bug and research order.** Renaming one photo's event (ICPS-2026 to ICPS 2026) split the group; event names now match without case, spaces or hyphens, and all seven read "ICPS 2026, Sylhet". New optional research field `updated` (Last update, not shown): the accepted urban trees paper (2026-12-13) is now first on Home and Research without a visible date, as the owner asked.
+
 ## Open items
 
 - Gallery: EFAST and ICLESSD certificate photos came through chat at 480 to 800 px; full-size originals would be sharper.
