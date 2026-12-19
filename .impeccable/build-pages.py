@@ -810,6 +810,13 @@ def research_pages():
         if abstract:
             metas.append(("citation_publication_date", str(r.get("date") or year).replace("-", "/")))
             if rtype == "conference" and conf: metas.append(("citation_conference_title", conf))
+            if rtype == "journal" and venue and not venue.lower().startswith("submitted"):
+                vparts = [x.strip() for x in venue.split(",")]   # "Journal, volume, article number" as typed in Pages CMS
+                metas.append(("citation_journal_title", vparts[0]))
+                if len(vparts) > 1 and vparts[1].isdigit(): metas.append(("citation_volume", vparts[1]))
+                if len(vparts) > 2 and vparts[2].isdigit(): metas.append(("citation_firstpage", vparts[2]))
+            doi = re.sub(r"^https?://(dx\.)?doi\.org/", "", link, flags=re.I) if re.match(r"^https?://(dx\.)?doi\.org/", link, re.I) else ""
+            if doi: metas.append(("citation_doi", doi))
             if pdf: metas.append(("citation_pdf_url", full(pdf)))
             metas += [("citation_abstract_html_url", url), ("citation_language", "en")]
             if keywords: metas.append(("citation_keywords", "; ".join(keywords)))
@@ -821,6 +828,7 @@ def research_pages():
                "isPartOf": {"@type": "CreativeWork", "name": venue}, "keywords": "; ".join(keywords)}
         if poster: art["image"] = full(poster)
         if pdf: art["encoding"] = {"@type": "MediaObject", "contentUrl": full(pdf), "encodingFormat": "application/pdf"}
+        if re.match(r"^https?://", link, re.I): art["sameAs"] = link   # the paper at the publisher (DOI)
         crumbs = {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
             {"@type": "ListItem", "position": 1, "name": "Home", "item": SITE},
             {"@type": "ListItem", "position": 2, "name": "Research", "item": SITE + "research.html"},

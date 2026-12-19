@@ -1,16 +1,19 @@
 [
   {
-    "year": "2026",
+    "year": "2027",
     "type": "journal",
     "status": "Published",
     "updated": "2026-12-19",
     "title": "Characterization of Urban Trees with Deep Learning Techniques in Pabna Municipality of Bangladesh",
     "short_title": "Characterization of Urban Trees with Deep Learning",
     "authors": "Islam, M.S., and Islam, M.R.",
-    "venue": "International Journal of Applied Earth Observation and Geoinformation",
+    "venue": "International Journal of Applied Earth Observation and Geoinformation, 156, 105736",
     "note": "",
-    "link": "https://www.sciencedirect.com/science/article/pii/S1569843226006527",
-    "date": ""
+    "link": "https://doi.org/10.1016/j.jag.2026.105736",
+    "date": "",
+    "pdf": "/assets/docs/islam-islam-2027-urban-trees-pabna-jag-md-sabbir-islam.pdf",
+    "abstract": "City-wide canopy mapping from satellite imagery is limited by the mismatch between crown and pixel size. In fragmented canopy a crown fills only part of a coarse pixel and this causes systematic over- or under-estimation. This study develops and tests a cross-resolution transfer workflow in which deep learning segmentation of 2.6 cm UAV imagery creates the training reference for 3 m satellite models. A small UAV survey therefore replaces the ground-based tree inventory as the training reference. The workflow was tested in the built-up core of Pabna Municipality (1,081.33 ha in 15 wards) which is an unplanned and data-scarce secondary city in Bangladesh. Four architectures (U-Net, DeepLabV3+, Mask2Former and SegFormer) were compared with and without an excess-green band. SegFormer reached an F1-score of 0.878 in the independent field test (0.944 with the original random split) and the added band gave no measurable gain. On PlanetScope SuperDove imagery the best UAV-trained model was a sub-pixel model (F1-score 0.488 at 1 m). Indicative bias-corrected canopy cover was 17.3% to 24.3% (187 to 263 ha). Allometric models with UAV crown height and diameter gave 21.6 to 50.9 Mg of above-ground biomass per hectare of canopy. The indicative study-area total was 5,160 to 12,720 Mg of biomass and 2,420 to 5,980 Mg of carbon. Canopy cover varied 2.6-fold across wards from 10.6% to 27.2%. The UAV stage transfers well between the three fields with only 33.4 ha of survey but city-wide mapping needs sub-metre imagery or more UAV fields.",
+    "keywords": "Cross-resolution transfer; Semantic segmentation; Mixed-pixel problem; UAV remote sensing; Urban tree canopy; Above-ground biomass"
   },
   {
     "year": "2026",

@@ -90,6 +90,8 @@ History of how this site was built, what was tried and why things are the way th
 
 78. **Urban trees paper published online** (ScienceDirect, pii S1569843226006527, link from the owner); status Published, Read the paper button, Last update 2026-12-19. ScienceDirect and Crossref are not reachable from the cloud session, so DOI, volume, article number and abstract still to come from the owner.
 
+79. **Urban trees paper, final version.** From the published PDF (open access, CC BY 4.0): International Journal of Applied Earth Observation and Geoinformation 156 (2027) 105736, doi 10.1016/j.jag.2026.105736; year set to 2027 as the journal prints it (page name now ends -2027); abstract and keywords word for word; the publisher PDF (10.6 MB) is hosted under the CC BY license; link is the DOI. Generator: journal items now get citation_journal_title, citation_volume, citation_firstpage (from "Journal, volume, article" in the venue) and citation_doi (from a doi.org link), and sameAs in ScholarlyArticle data. The published abstract says 2.6 cm UAV imagery; kept as printed (owner told).
+
 ## Open items
 
 - Gallery: EFAST and ICLESSD certificate photos came through chat at 480 to 800 px; full-size originals would be sharper.
