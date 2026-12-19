@@ -88,6 +88,8 @@ History of how this site was built, what was tried and why things are the way th
 
 77. **Gallery group bug and research order.** Renaming one photo's event (ICPS-2026 to ICPS 2026) split the group; event names now match without case, spaces or hyphens, and all seven read "ICPS 2026, Sylhet". New optional research field `updated` (Last update, not shown): the accepted urban trees paper (2026-12-13) is now first on Home and Research without a visible date, as the owner asked.
 
+78. **Urban trees paper published online** (ScienceDirect, pii S1569843226006527, link from the owner); status Published, Read the paper button, Last update 2026-12-19. ScienceDirect and Crossref are not reachable from the cloud session, so DOI, volume, article number and abstract still to come from the owner.
+
 ## Open items
 
 - Gallery: EFAST and ICLESSD certificate photos came through chat at 480 to 800 px; full-size originals would be sharper.
