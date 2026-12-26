@@ -27,10 +27,13 @@ Use this short description where one is needed:
 
 1. Open https://search.google.com/search-console and choose the property `https://sabbir0sojib.github.io/`.
 2. Click **Sitemaps** on the left. If `sitemap.xml` is not listed with status "Success", type `sitemap.xml` in the box and click **Submit**. Do the same for `sitemap.txt`.
-3. Use the search bar at the top ("Inspect any URL"). For each address below: paste it, wait, click **Test live URL**, then click **Request indexing**. Google allows about 10 a day. If it says the quota is used up, stop and note which ones are left for tomorrow.
+3. Use the search bar at the top ("Inspect any URL"). For each address below: paste it, wait, click **Test live URL**, then click **Request indexing**. Google allows about 10 a day. If it says the quota is used up, stop and note which ones are left for tomorrow. Start at the top: the published paper is the most important.
+   - https://sabbir0sojib.github.io/research/characterization-of-urban-trees-with-deep-learning-techniques-2027.html
    - https://sabbir0sojib.github.io/
-   - https://sabbir0sojib.github.io/maps.html
    - https://sabbir0sojib.github.io/research.html
+   - https://sabbir0sojib.github.io/research/land-use-and-hourly-traffic-congestion-on-major-2026.html
+   - https://sabbir0sojib.github.io/research/urban-tree-cover-detection-using-uav-remote-sensing-2026.html
+   - https://sabbir0sojib.github.io/maps.html
    - https://sabbir0sojib.github.io/projects.html
    - https://sabbir0sojib.github.io/gallery.html
    - https://sabbir0sojib.github.io/maps/bangladesh-railway-intercity-network-and-travel-time-from-dhaka.html
@@ -38,7 +41,7 @@ Use this short description where one is needed:
    - https://sabbir0sojib.github.io/maps/walking-access-to-public-open-space-in-dhaka.html
    - https://sabbir0sojib.github.io/fun.html
 4. Click **Performance** and write down for Sabbir: total clicks, total impressions, and the top 5 search words for the last 3 months.
-5. Click **Pages** (under Indexing) and write down how many pages are indexed and the reasons listed for any that are not.
+5. Click **Pages** (under Indexing) and write down how many pages are indexed and the reasons listed for any that are not. "Page with redirect" is fine for old addresses (for example the paper's old address ending in `-2026.html`).
 
 ## Task 2. Bing Webmaster Tools (also covers DuckDuckGo, Yahoo and ChatGPT search)
 
@@ -57,6 +60,10 @@ Use this short description where one is needed:
    - Areas of interest: `GIS`, `Remote Sensing`, `Geospatial Deep Learning`, `UAV`, `Urban Forestry`
    - Homepage: `https://sabbir0sojib.github.io`
 3. On the next screen, add only articles that are really by him (author "M.S. Islam" or "Md Sabbir Islam" with PUST, UAV, tree, lightning, Bangladesh or air quality topics). If unsure about an article, ask Sabbir.
+   His published paper must be there. Search for its title. If Google Scholar does not have it yet, choose **Add article manually** and enter:
+   - Title: `Characterization of urban trees with deep learning Techniques in Pabna Municipality of Bangladesh`
+   - Authors: `Md. Sabbir Islam, Md Rahedul Islam`
+   - Journal: `International Journal of Applied Earth Observation and Geoinformation`, volume `156`, pages `105736`, year `2027`, publisher `Elsevier`
 4. Make the profile **public**.
 5. Copy the profile address (it looks like `https://scholar.google.com/citations?user=XXXX`) into your notes.
 
@@ -66,6 +73,7 @@ Use this short description where one is needed:
 2. In **Websites and social links**, add `https://sabbir0sojib.github.io` with the name `Personal website and maps`. Also add his Google Scholar address from Task 3, if it exists.
 3. In **Also known as** (Other names), add `Sabbir Islam Sojib` if it is missing.
 4. Make sure the websites section is set to **Everyone** (public).
+5. Add the published paper: in **Works**, click **Add**, then **Add DOI**, paste `10.1016/j.jag.2026.105736`, check that the title and both authors are right, and save it with visibility **Everyone**.
 
 ## Task 5. LinkedIn
 
@@ -73,6 +81,7 @@ Use this short description where one is needed:
 2. Click **Contact info**, then the pencil. Under **Website**, add `https://sabbir0sojib.github.io` with type **Portfolio**.
 3. Check that the headline contains the words **GIS** and **Remote Sensing**. If it does not, suggest a headline to Sabbir and wait for his OK.
 4. In the **Featured** section, add the website link (Add featured, Add a link).
+   Then add the paper under **Publications** (Add profile section, Additional, Add publications) with the link `https://doi.org/10.1016/j.jag.2026.105736`.
 5. Optional, only with Sabbir's OK: write a short post about his newest map with a link to its own page, for example the railway map page above. Show him the text first.
 
 ## Task 6. GitHub profile
@@ -80,6 +89,7 @@ Use this short description where one is needed:
 1. Open https://github.com/settings/profile and ask Sabbir to sign in.
 2. In **URL**, put `https://sabbir0sojib.github.io`. In **Bio**, put a short line such as `GIS and remote sensing, PUST, Bangladesh`. Click **Update profile**.
 3. Check whether the repository `Sabbir0Sojib/Sabbir0Sojib` exists (it is the profile README shown on his GitHub page). If it exists, show Sabbir a one-line addition with the website link and wait for his OK before saving. If it does not exist, just note it. Do not create it.
+4. Open https://github.com/Sabbir0Sojib/Pabna_Urban_Forest (the code behind the published paper). Click the gear next to **About** and put `https://doi.org/10.1016/j.jag.2026.105736` in **Website**. Do the same on his other repositories with `https://sabbir0sojib.github.io`. These links help Google connect his work.
 
 ## Task 7. ResearchGate and Academia.edu (only if he already has accounts)
 

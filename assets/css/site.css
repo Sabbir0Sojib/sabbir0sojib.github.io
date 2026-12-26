@@ -8,21 +8,20 @@
 @font-face {
   font-family: "Archivo";
   src: url("../fonts/archivo-latin.woff2") format("woff2");
-  font-weight: 100 900;
-  font-stretch: 62% 125%;
+  font-weight: 400 600;   /* the files hold only the weights the site uses, so they load faster */
   font-display: swap;
 }
 @font-face {
   font-family: "Newsreader";
   src: url("../fonts/newsreader-latin.woff2") format("woff2");
-  font-weight: 400 700;
+  font-weight: 400 600;
   font-style: normal;
   font-display: swap;
 }
 @font-face {
   font-family: "Newsreader";
   src: url("../fonts/newsreader-italic-latin.woff2") format("woff2");
-  font-weight: 400 700;
+  font-weight: 400 600;
   font-style: italic;
   font-display: swap;
 }
@@ -330,7 +329,9 @@ cite { font-style: normal; }
 .paper__keywords { margin-top: 16px; color: var(--muted); font-size: 0.9375rem; max-width: 68ch; }
 .paper__label { font-weight: 600; color: var(--ink-2); margin-right: 8px; }
 .paper__cite { display: flex; align-items: flex-start; gap: 16px; max-width: 72ch; }
-.paper__cite p { font-family: var(--serif); font-size: 1.0625rem; line-height: 1.6; color: var(--ink-2); }
+.paper__cite p { min-width: 0; font-family: var(--serif); font-size: 1.0625rem; line-height: 1.6; color: var(--ink-2); }
+.paper__cite a { color: inherit; text-decoration-color: var(--control-line); overflow-wrap: anywhere; }   /* a long DOI breaks instead of pushing the page wider */
+.paper__cite a:hover { color: var(--accent); text-decoration-color: currentColor; }
 .paper__cite b { font-weight: 600; color: var(--ink); }
 .paper--solo { grid-template-columns: minmax(0, 1fr); }
 .paper__side { position: sticky; top: calc(var(--header-h) + 24px); display: grid; gap: 16px; }
@@ -339,7 +340,7 @@ cite { font-style: normal; }
 .paper__poster img { width: 100%; height: auto; box-shadow: var(--print-shadow); }
 .paper__back { margin: 48px 0 clamp(48px, 6vw, 80px); }
 @media (max-width: 820px) {
-  .paper { grid-template-columns: 1fr; }
+  .paper { grid-template-columns: minmax(0, 1fr); }
   .paper__side { position: static; max-width: 360px; }
 }
 @media (max-width: 560px) { .mapfacts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 20px; } }

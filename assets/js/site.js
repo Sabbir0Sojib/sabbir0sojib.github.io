@@ -310,7 +310,7 @@
       var code = p.code ? '<a class="link" href="' + esc(safeUrl(p.code)) + '" target="_blank" rel="noopener">View code' + icon("arrow") + "</a>" : "";
       return '<figure class="shot" data-cat="' + esc(tagsOf(p).map(tagKey).join("|")) + '">' +
         '<button class="mat shot__btn" type="button" data-lightbox="p' + i + '" aria-label="View full size: ' + esc(p.title) + '">' +
-        '<img src="' + esc(src(p.image)) + '"' + dims(p.image) + small(p.image, "(max-width: 760px) 84vw, (max-width: 1280px) 44vw, 580px") + ' alt="' + esc(p.image_alt || p.title + ", map by Md Sabbir Islam") + '" loading="lazy">' +
+        '<img src="' + esc(src(p.image)) + '"' + dims(p.image) + small(p.image, "(max-width: 760px) 84vw, (max-width: 1280px) 44vw, 580px") + ' alt="' + esc(p.image_alt || p.title + ", map by Md Sabbir Islam") + '"' + when(i) + ">" +
         '<span class="shot__zoom" aria-hidden="true">' + icon("expand") + "View full size</span></button>" +
         '<figcaption><p class="shot__top"><span class="shot__title">' + mapLink(p) + '</span><span class="shot__year">' + esc(p.year) + "</span></p>" +
         '<p class="shot__meta">' + esc(tidyDesc(p.description)) + "</p>" + code + "</figcaption></figure>";
@@ -353,7 +353,7 @@
           // the lead photo (and pairs, which fill two rows) is wide on phones; the others take half the width
           var wide = count === 2 || (j === 0 && [1, 3, 4, 5, 7].indexOf(count) >= 0);
           return '<figure class="shot album__item"><button class="shot__btn" type="button" data-lightbox="g' + i + '" aria-label="View photo: ' + esc(g.title || grp.name) + '">' +
-            '<img src="' + esc(src(g.image)) + '"' + dims(g.image) + small(g.image, wide ? "(max-width: 899px) 92vw, 560px" : "(max-width: 899px) 50vw, 460px") + ' alt="' + esc(g.alt || g.title) + '" loading="lazy"' + (pos ? ' style="object-position:' + pos + '"' : "") + ">" +
+            '<img src="' + esc(src(g.image)) + '"' + dims(g.image) + small(g.image, wide ? "(max-width: 899px) 92vw, 560px" : "(max-width: 899px) 50vw, 460px") + ' alt="' + esc(g.alt || g.title) + '"' + when(i) + (pos ? ' style="object-position:' + pos + '"' : "") + ">" +
             '<span class="shot__zoom" aria-hidden="true">' + icon("expand") + "View</span></button>" +
             '<figcaption hidden><span class="shot__title">' + esc(g.title || grp.name) + '</span> <span class="shot__meta">' + esc(g.caption) + "</span></figcaption></figure>";
         }).join("") + "</div></section>";
@@ -415,6 +415,8 @@
     if (!parts.length) return "";
     return ' srcset="' + parts.join(", ") + ", " + esc(src(path)) + " " + full[0] + 'w" sizes="' + sizes + '"';
   }
+  // The first picture on a page of pictures loads right away (it is what a visitor waits for); the others wait until they are near
+  function when(i) { return i === 0 ? ' fetchpriority="high"' : ' loading="lazy"'; }
   // sizes for an image shown whole inside a box of the given shape (vw on phones, px on computers):
   // a tall map in a wide box shows narrower than the box, so it needs a smaller file
   function fitSizes(path, vw, px, box) {
@@ -598,7 +600,8 @@
     var title = lb.querySelector(".lightbox__title");
     var meta = lb.querySelector(".lightbox__meta");
     var view = lb.querySelector(".lightbox__view");
-    var orig = lb.querySelector("[data-lb-original]");
+    // The link to the original image waits in a <template> until it has an address, so search engines never meet an empty link
+    var slot = lb.querySelector("template[data-lb-original]"), orig = null;
     var current = 0, lastFocus = null;
 
     var visible = function () { return triggers.filter(function (t) { return !t.closest("figure").hidden; }); };
@@ -613,7 +616,8 @@
       img.alt = s.alt;
       title.textContent = fig.querySelector(".shot__title").textContent;
       meta.textContent = fig.querySelector(".shot__meta").textContent;
-      orig.href = img.src;
+      if (slot && !orig) { orig = document.importNode(slot.content, true).firstElementChild; slot.parentNode.replaceChild(orig, slot); }
+      if (orig) orig.href = img.src;
       unzoom();
     };
     triggers.forEach(function (t) {

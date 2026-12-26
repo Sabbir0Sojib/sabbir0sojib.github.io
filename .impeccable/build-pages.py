@@ -1,7 +1,8 @@
 # Page generator for sabbir0sojib.github.io. Run: python3 .impeccable/build-pages.py
-import os, re, glob, datetime, json, html as _html
+import os, re, glob, datetime, json, shutil, filecmp, html as _html
+from urllib.parse import unquote
 OUT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))   # the repository folder
-VER = "20261218a"   # bump to force browsers to load new CSS/JS
+VER = "20261226a"   # bump to force browsers to load new CSS/JS
 NAV = [("index.html","Profile"),("research.html","Research"),("projects.html","Projects"),("maps.html","Maps"),("gallery.html","Gallery"),("fun.html","Fun")]
 CUR = ' aria-current="page"'
 SITE = "https://sabbir0sojib.github.io/"
@@ -59,6 +60,35 @@ def split_authors(text):
     """ "Ali, M.Y., Islam, M.S., and Islam, M.R." -> ["Ali, M.Y.", "Islam, M.S.", "Islam, M.R."] """
     return [a.strip() for a in re.findall(r"[A-Z][\w'\- ]*?,\s*(?:[A-Z]\.\s*)+", text or "")]
 
+def research_kind(r):
+    """poster, manuscript (not accepted yet), project (field work), thesis or paper."""
+    rtype, status = str(r.get("type") or "").lower(), str(r.get("status") or "").lower()
+    return ("poster" if "poster" in status else "manuscript" if rtype == "journal" and not re.search(r"publish|accept", status)
+            else "project" if rtype in ("field", "other") else "thesis" if rtype == "thesis" else "paper")
+def journal_parts(venue):
+    """ "Journal, volume, article number" as typed in Pages CMS -> its three parts; all empty while a manuscript is only submitted."""
+    parts = [x.strip() for x in str(venue or "").split(",")]
+    if not parts[0] or parts[0].lower().startswith("submitted"): return "", "", ""
+    number = lambda i: parts[i] if len(parts) > i and parts[i].isdigit() else ""
+    return parts[0], number(1), number(2)
+def doi_of(r):
+    m = re.match(r"https?://(?:dx\.)?doi\.org/(10\.\S+)$", str(r.get("link") or "").strip(), re.I)
+    return m[1] if m else ""
+def went_public(r):
+    """The day an item was presented or published, for search engines. A journal can print next year on a paper that is
+    already online, and a date in the future confuses them, so the Last update day (not shown) is used then."""
+    if research_kind(r) == "manuscript": return ""
+    online = str(r.get("updated") or "") if re.search(r"publish", str(r.get("status") or ""), re.I) else ""
+    return str(r.get("date") or online or r.get("year") or "")
+def part_of(r):
+    """Structured data for where an item appeared: a journal and its volume, or a conference."""
+    if str(r.get("type") or "").lower() != "journal":
+        return {"@type": "CreativeWork", "name": str(r["venue"]).strip()} if str(r.get("venue") or "").strip() else None
+    journal, volume, _ = journal_parts(r.get("venue"))
+    if not journal: return None
+    periodical = {"@type": "Periodical", "name": journal}
+    return {"@type": "PublicationVolume", "volumeNumber": volume, "isPartOf": periodical} if volume else periodical
+
 def newest_first(items):
     """Newest first by date; items with only a year come after the dated items of that year (same as newestFirst() in site.js)."""
     base = lambda x: str(x.get("date") or (str(x.get("year") or "0000")[:4] + "-00"))
@@ -77,7 +107,24 @@ def clip(text, n=158, whole=90):
     if ends and ends[-1] >= whole: return text[: ends[-1]]
     return text[:n].rsplit(" ", 1)[0].rstrip(",;:.") + "…"
 
-AUTHOR = {"@type": "Person", "name": "Md Sabbir Islam", "url": "https://sabbir0sojib.github.io/"}
+SEARCH_LEN = 158   # about what Google shows under a title
+def shorten(text, room):
+    """At most `room` characters that never stop mid thought: up to a full sentence, else to the end of a clause."""
+    text = " ".join(str(text or "").split())
+    if len(text) > room:
+        sentences = [m.end() for m in re.finditer(r"[a-z0-9)%]{2}[.!?](?=\s)", text[: room + 1])]   # not "M.S." or "B.Sc."
+        clauses = [m.start() for m in re.finditer(r"[:;](?=\s)", text[:room])]
+        commas = [m.start() for m in re.finditer(r",(?=\s)", text[:room])]
+        cut = next((c[-1] for c in (sentences, clauses, commas) if c and c[-1] >= 55), 0)
+        text = text[:cut] if cut else text[: room - 1].rsplit(" ", 1)[0].rstrip(",;:.") + "…"
+    return text if not text or text[-1] in ".!?…" else text + "."
+def search_text(body, who):
+    """The text under a title in search results: what the page shows first, then who made it."""
+    return f"{shorten(body, SEARCH_LEN - len(who) - 1)} {who}".strip()
+
+# The same person on every page: many people are called Md Sabbir Islam, and the ORCID tells search engines which one
+OWNER = "Md Sabbir Islam"
+AUTHOR = {"@type": "Person", "@id": SITE + "#person", "name": OWNER, "url": SITE, **({"sameAs": ORCID} if ORCID else {})}
 
 import subprocess
 def changed(*paths):
@@ -88,6 +135,61 @@ def changed(*paths):
     except Exception:
         return datetime.date.today().isoformat()
 
+def research_text(r):
+    """The text under a research page's title in search results: the Description for Google from Pages CMS, or else
+    the summary, the abstract or the full title, then what it is and where it appeared."""
+    clean = lambda k: " ".join(str(r.get(k) or "").split())
+    own, kind, title, venue, year = clean("google_description"), research_kind(r), clean("title"), clean("venue"), clean("year")
+    if own: return clip(own, 165)
+    note = clean("note")
+    if kind == "project":   # field work: his role, not his project
+        role = f"{OWNER}: {note[0].lower() + note[1:]}" if note else f"With {OWNER}."
+        return search_text(", ".join(filter(None, [title, venue, year])), role)
+    tag = re.search(r"\(([^()]{2,24})\)", venue)
+    event, who = tag[1] if tag else venue.split(",")[0], f"{kind.capitalize()} by {OWNER}"
+    if clean("type").lower() == "conference": who += f", presented at {event}, {nice_date(r)}" if event else ""
+    elif kind == "manuscript": who += f", {clean('status').lower()}" if clean("status") else ""
+    elif year: who += f", {year}"
+    short = short_title(r)
+    rest = title[len(short):].lstrip(": ") if title.startswith(short + ":") else title if short != title else ""
+    return search_text(note or clean("abstract") or rest or venue, who + ".")
+
+def moved_page(old, to, label):
+    """A tiny page at an old address that takes people, and Google, straight to the new one. GitHub Pages has no
+    server redirects; Google treats an instant refresh as a permanent move, so the old address keeps its value."""
+    write(old, f'''<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>{_html.escape(label)} | {OWNER}</title>
+  <link rel="canonical" href="{SITE}{to}">
+  <meta http-equiv="refresh" content="0; url=/{to}">
+  <script>location.replace("/{to}" + location.search + location.hash);</script>
+</head>
+<body><p><a href="/{to}">{_html.escape(label)}</a></p></body>
+</html>
+''')
+def moved_to(path):
+    """Where a moved_page() points ("research/x.html"), or "" for a normal page."""
+    with open(os.path.join(OUT, path), encoding="utf-8") as f: m = re.search(r'http-equiv="refresh" content="0; url=/([^"]+)"', f.read(3000))
+    return m[1] if m else ""
+def tidy_folder(folder, made, find_new, section, label):
+    """After the pages of a folder are written: a page whose title changed (so its address did too) becomes a
+    moved_page(); a page whose item was deleted goes away; the bare folder address opens the section's page."""
+    new_home = {}
+    for f in sorted(glob.glob(os.path.join(OUT, folder, "*.html"))):
+        base = os.path.basename(f)
+        if base in made or base == "index.html" or moved_to(f"{folder}/{base}"): continue
+        with open(f, encoding="utf-8") as h: new_home[base] = find_new(base, h.read())
+    for f in sorted(glob.glob(os.path.join(OUT, folder, "*.html"))):
+        base = os.path.basename(f)
+        if base in made or base == "index.html": continue
+        to = new_home[base] if base in new_home else os.path.basename(moved_to(f"{folder}/{base}"))
+        if to in new_home: to = new_home[to]   # moved twice: go straight to the last address
+        if to in made: moved_page(f"{folder}/{base}", f"{folder}/{to}", made[to])
+        else: os.remove(f)
+    moved_page(f"{folder}/index.html", section, label)
+
 def person_jsonld():
     """Structured data for search engines, built from content/profile.json on every build."""
     p = content("profile")
@@ -95,8 +197,10 @@ def person_jsonld():
     data = {
         "@context": "https://schema.org",
         "@type": "Person",
+        "@id": SITE + "#person",
         "name": p.get("name"),
-        "alternateName": ["Sabbir Islam Sojib", "Sabbir0Sojib"],
+        "alternateName": ["Sabbir Islam Sojib", "Md. Sabbir Islam", "Sabbir0Sojib"],   # "Md." is how journals print it
+        "description": " ".join(str(p.get("bio") or "").split()),
         "url": SITE,
         "image": SITE + p.get("photo", "").lstrip("/"),
         "jobTitle": p.get("role"),
@@ -228,7 +332,7 @@ LIGHTBOX = f'''    <dialog class="lightbox" aria-labelledby="lb-title">
       <div class="lightbox__bar">
         <p id="lb-title" class="lightbox__title"></p>
         <div class="lightbox__tools">
-          <a class="icon-btn" data-lb-original target="_blank" rel="noopener" aria-label="Open original image">{icon("arrow")}</a>
+          <template data-lb-original><a class="icon-btn" target="_blank" rel="noopener" aria-label="Open original image">{icon("arrow")}</a></template>
           <button class="icon-btn" type="button" data-lb-prev aria-label="Previous">{icon("prev")}</button>
           <button class="icon-btn" type="button" data-lb-next aria-label="Next">{icon("next")}</button>
           <button class="icon-btn" type="button" data-lb-close aria-label="Close" autofocus>{icon("close")}</button>
@@ -281,14 +385,13 @@ def research_jsonld():
     items = []
     for i, r in enumerate(newest_first(content("research"))):
         art = {"@type": kinds.get(str(r.get("type") or "").lower(), "CreativeWork"), "name": r.get("title"),
-               "headline": r.get("title"), "author": AUTHOR, "datePublished": r.get("date") or str(r.get("year") or ""),
-               "creativeWorkStatus": r.get("status", ""), "about": r.get("note", ""),
-               "isPartOf": {"@type": "CreativeWork", "name": r.get("venue", "")}}
+               "headline": r.get("title"), "contributor" if research_kind(r) == "project" else "author": AUTHOR, "datePublished": went_public(r),
+               "creativeWorkStatus": r.get("status", ""), "about": r.get("note", ""), "isPartOf": part_of(r)}
         if r.get("link"): art["url"] = r["link"]
         if str(r.get("title") or "").strip(): art["url"] = SITE + "research/" + research_slug(r) + ".html"
         full = lambda v: v if str(v).startswith("http") else SITE + str(v).lstrip("/")
         if r.get("poster"): art["image"] = full(r["poster"])
-        if r.get("pdf"): art["encoding"] = {"@type": "MediaObject", "contentUrl": full(r["pdf"]), "encodingFormat": "application/pdf"}
+        if doi_of(r): art["sameAs"] = "https://doi.org/" + doi_of(r)
         items.append({"@type": "ListItem", "position": i + 1, "item": {k: v for k, v in art.items() if v}})
     return ld({"@context": "https://schema.org", "@type": "ItemList", "name": "Research by Md Sabbir Islam", "itemListElement": items})
 FUN_LD = ld({"@context": "https://schema.org", "@type": "WebApplication", "name": "Geography games: Pin the Place and Satellite Detective",
@@ -614,13 +717,14 @@ def split_desc(text):
 def map_pages():
     maps = [m for m in newest_first(content("maps")) if m.get("image")]
     os.makedirs(os.path.join(OUT, "maps"), exist_ok=True)
-    made = set()
+    made, by_image = {}, {}   # page file -> title, map image -> page file
     for m in maps:
         name = slug(m["title"])
         if not name or name + ".html" in made:   # site.js links by the same rule, so a clash cannot be renamed here
             print(f'WARNING: map "{m["title"]}" gets the page name "maps/{name}.html", which is empty or used by another map. Give it a different title.')
-        made.add(name + ".html")
+        made[name + ".html"] = m["title"]
         img = "/" + m["image"].lstrip("/"); w, h = image_dims(img)
+        by_image.setdefault(img, name + ".html")
         tags = [str(t).strip() for t in (m.get("tags") or []) if str(t or "").strip()]
         alt = m.get("image_alt") or f'{m["title"]}, map by Md Sabbir Islam'
         if "Sabbir" not in alt: alt = alt.rstrip(". ") + ". Map by Md Sabbir Islam."   # full name in every map's image description
@@ -631,7 +735,13 @@ def map_pages():
         about = " ".join(str(m.get("about") or "").split())
         # the facts already have their own list below the map, so the band never repeats them
         lead = story or about or f'{m["title"]}, a map by Md Sabbir Islam.'
-        desc = clip(f'{m["title"]}. A map by Md Sabbir Islam, Bangladesh. {story or about} ' + " ".join(f"{k}: {v}." for k, v in facts))
+        # in search results: what the map shows, with its title and data when they fit
+        who = f"Map by {OWNER}" + ("." if "Bangladesh" in f'{m["title"]} {story or about}' else ", Bangladesh.")
+        text = shorten(story or about, SEARCH_LEN - len(who) - 1)
+        if len(f'{m["title"]}. {text} {who}') <= SEARCH_LEN: text = f'{m["title"]}. {text}'.strip()
+        for k, v in facts:
+            if k == "Data" and len(f"{text} {k}: {v}. {who}") <= SEARCH_LEN: text += f" {k}: {v}."
+        desc = f"{text} {who}"
         same = [o for o in maps if o is not m and set(str(t).strip() for t in (o.get("tags") or [])) & set(tags)]
         others = (same + [o for o in maps if o is not m and o not in same])[:4]
         rows = [("Made by", "Md Sabbir Islam"), ("Year", str(m.get("year") or "")), ("Topic", ", ".join(tags))] + facts
@@ -698,22 +808,11 @@ def map_pages():
         html = page("maps/" + name + ".html", _html.escape(ptitle, quote=True), _html.escape(desc, quote=True), body,
                     extra_head=ld(data) + ld(crumbs), og=(SITE + img.lstrip("/"), w, h, _html.escape(alt, quote=True)))
         write("maps/" + name + ".html", absolutize(html))
-    for old in glob.glob(os.path.join(OUT, "maps", "*.html")):
-        if os.path.basename(old) not in made and os.path.basename(old) != "index.html": os.remove(old)
-    # Google indexed /maps (served by maps.html) before maps/ existed; send /maps/ to the Maps page
-    write("maps/index.html", f'''<!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <title>GIS Maps of Bangladesh | Md Sabbir Islam</title>
-  <link rel="canonical" href="{SITE}maps.html">
-  <meta name="robots" content="noindex, follow">
-  <meta http-equiv="refresh" content="0; url=/maps.html">
-  <script>location.replace("/maps.html" + location.search + location.hash);</script>
-</head>
-<body><p><a href="/maps.html">See all maps</a></p></body>
-</html>
-''')
+    def find_new(base, old):   # a map keeps its image when its title changes
+        m = re.search(r'<img src="([^"]+)"[^>]*fetchpriority="high"', old)
+        return by_image.get(_html.unescape(m[1]), "") if m else ""
+    # the folder hides the short address /maps, which Google knew before the folder existed; the same goes for /research
+    tidy_folder("maps", made, find_new, "maps.html", "GIS maps of Bangladesh")
     return maps
 MAP_PAGES = map_pages()
 
@@ -721,29 +820,31 @@ MAP_PAGES = map_pages()
 def research_pages():
     items = [r for r in newest_first(content("research")) if str(r.get("title") or "").strip()]   # every item gets a page
     os.makedirs(os.path.join(OUT, "research"), exist_ok=True)
-    made = set()
+    made, pdfs, named = {}, set(), []   # page file -> title, PDF files, (item, page file)
     full = lambda v: v if str(v).startswith("http") else SITE + str(v).lstrip("/")
     e = lambda v: _html.escape(str(v), quote=True)
     for r in items:
         name = research_slug(r)
         if not name or name + ".html" in made:
             print(f'WARNING: research item "{r.get("title")}" gets the page name "research/{name}.html", which is empty or used by another item.')
-        made.add(name + ".html")
+        made[name + ".html"] = str(r["title"]).strip()
+        named.append((r, name + ".html"))
         url = SITE + "research/" + name + ".html"
         title, venue = str(r.get("title") or "").strip(), str(r.get("venue") or "").strip()
         year, status = str(r.get("year") or "").strip(), str(r.get("status") or "").strip()
         conf = venue.split(", ")[0] if venue else ""
         rtype = str(r.get("type") or "").lower()
-        kind = ("poster" if "poster" in status.lower() else "manuscript" if rtype == "journal" and not re.search(r"publish|accept", status, re.I)
-                else "project" if rtype in ("field", "other") else "thesis" if rtype == "thesis" else "paper")
+        kind = research_kind(r)
         abstract = " ".join(str(r.get("abstract") or "").split())
         note = " ".join(str(r.get("note") or "").split())
         keywords = [k.strip() for k in re.split(r"[;,]", str(r.get("keywords") or "")) if k.strip()]
         authors = str(r.get("authors") or "").strip()
         names = split_authors(authors)
         bold = lambda t: e(t).replace(e(OWNER_CITE), f"<b>{e(OWNER_CITE)}</b>")
-        cite_plain = " ".join(filter(None, [authors, f"({year})." if year else "", title.rstrip(".") + ".", (venue.rstrip(".") + ".") if venue else ""]))
-        cite_html = " ".join(filter(None, [bold(authors), f"({e(year)})." if year else "", e(title.rstrip(".")) + ".", f"<i>{e(venue.rstrip('.'))}</i>." if venue else ""]))
+        doi = doi_of(r); doi_url = "https://doi.org/" + doi if doi else ""   # a citation ends with the DOI
+        cite_plain = " ".join(filter(None, [authors, f"({year})." if year else "", title.rstrip(".") + ".", (venue.rstrip(".") + ".") if venue else "", doi_url]))
+        cite_html = " ".join(filter(None, [bold(authors), f"({e(year)})." if year else "", e(title.rstrip(".")) + ".", f"<i>{e(venue.rstrip('.'))}</i>." if venue else "",
+                                           f'<a href="{e(doi_url)}" target="_blank" rel="noopener">https://doi.org/<wbr>{e(doi).replace("/", "/<wbr>", 1)}</a>' if doi else ""]))   # on phones it breaks after a slash
         if rtype == "conference" and conf: lede = f"{status or 'Presented'} at {conf}, {nice_date(r)}"
         elif rtype == "journal" and venue:
             v = venue[0].lower() + venue[1:] if venue.lower().startswith("submitted") else venue
@@ -751,6 +852,12 @@ def research_pages():
         else: lede = ", ".join(filter(None, [venue, nice_date(r)]))
         lede_html = re.sub(r"(\([^()]{1,24}\))", r'<span class="nowrap">\1</span>', e(lede))   # keep "(ICPS-2026)" on one line
         poster, pdf, link = str(r.get("poster") or ""), str(r.get("pdf") or ""), str(r.get("link") or "").strip()
+        # Google Scholar reads a PDF only from the folder of its page, and only up to 5 MB, so a copy sits beside the page
+        upload = os.path.join(OUT, unquote(pdf).lstrip("/"))
+        if pdf and not re.match(r"^https?://", pdf, re.I) and os.path.isfile(upload):
+            if os.path.getsize(upload) > 5_000_000: print(f"WARNING: {pdf} is {os.path.getsize(upload) / 1e6:.1f} MB. Google Scholar only reads PDF files up to 5 MB.")
+            pdf = "research/" + name + ".pdf"; beside = os.path.join(OUT, pdf); pdfs.add(name + ".pdf")
+            if not os.path.isfile(beside) or not filecmp.cmp(upload, beside, shallow=False): shutil.copyfile(upload, beside)
         side = ""
         if poster:
             pimg = "/" + poster.lstrip("/"); pw, ph = image_dims(pimg)
@@ -806,26 +913,27 @@ def research_pages():
 
 {LIGHTBOX}"""
         # Google Scholar reads these citation_ tags; it lists only items whose abstract or full text is on the page
-        metas = ([("citation_title", title)] + [("citation_author", n) for n in names]) if abstract else []
+        metas = ([("citation_title", title)] + [("citation_author", OWNER if n == OWNER_CITE else n) for n in names]) if abstract else []
         if abstract:
             metas.append(("citation_publication_date", str(r.get("date") or year).replace("-", "/")))
             if rtype == "conference" and conf: metas.append(("citation_conference_title", conf))
-            if rtype == "journal" and venue and not venue.lower().startswith("submitted"):
-                vparts = [x.strip() for x in venue.split(",")]   # "Journal, volume, article number" as typed in Pages CMS
-                metas.append(("citation_journal_title", vparts[0]))
-                if len(vparts) > 1 and vparts[1].isdigit(): metas.append(("citation_volume", vparts[1]))
-                if len(vparts) > 2 and vparts[2].isdigit(): metas.append(("citation_firstpage", vparts[2]))
-            doi = re.sub(r"^https?://(dx\.)?doi\.org/", "", link, flags=re.I) if re.match(r"^https?://(dx\.)?doi\.org/", link, re.I) else ""
-            if doi: metas.append(("citation_doi", doi))
+            if rtype == "journal":
+                journal, volume, article = journal_parts(venue)
+                metas += [("citation_journal_title", journal), ("citation_volume", volume), ("citation_firstpage", article)]
+                if not r.get("date") and "-" in went_public(r): metas.append(("citation_online_date", went_public(r).replace("-", "/")))
+            metas.append(("citation_doi", doi))
             if pdf: metas.append(("citation_pdf_url", full(pdf)))
             metas += [("citation_abstract_html_url", url), ("citation_language", "en")]
             if keywords: metas.append(("citation_keywords", "; ".join(keywords)))
         head = "".join(f'  <meta name="{k}" content="{e(v)}">\n' for k, v in metas if v)
         art = {"@context": "https://schema.org", "@type": {"thesis": "Thesis", "field": "CreativeWork", "other": "CreativeWork"}.get(rtype, "ScholarlyArticle"),
-               "headline": title, "name": title, "abstract": abstract, "description": note,
-               "author": [AUTHOR if n == OWNER_CITE else {"@type": "Person", "name": n} for n in names] or AUTHOR,
-               "datePublished": r.get("date") or year, "inLanguage": "en", "url": url, "creativeWorkStatus": status,
-               "isPartOf": {"@type": "CreativeWork", "name": venue}, "keywords": "; ".join(keywords)}
+               "headline": title, "name": title, "abstract": abstract, "description": note or " ".join(str(r.get("google_description") or "").split()),
+               "contributor" if kind == "project" else "author": [AUTHOR if n == OWNER_CITE else {"@type": "Person", "name": n} for n in names] or AUTHOR,
+               "datePublished": went_public(r), "inLanguage": "en", "url": url, "creativeWorkStatus": status,
+               "isPartOf": part_of(r), "keywords": "; ".join(keywords)}
+        if rtype == "journal" and journal_parts(venue)[2]: art["pageStart"] = journal_parts(venue)[2]
+        if doi: art["identifier"] = {"@type": "PropertyValue", "propertyID": "DOI", "value": doi}
+        if pdf: art["isAccessibleForFree"] = True
         if poster: art["image"] = full(poster)
         if pdf: art["encoding"] = {"@type": "MediaObject", "contentUrl": full(pdf), "encodingFormat": "application/pdf"}
         if re.match(r"^https?://", link, re.I): art["sameAs"] = link   # the paper at the publisher (DOI)
@@ -838,15 +946,26 @@ def research_pages():
             tag = re.search(r"\(([^()]{2,24})\)", venue)
             ptitle += f" ({tag.group(1) if tag else year})"
         ptitle += " | Md Sabbir Islam"
-        what = re.sub(rf"^{kind}\s+", "", lede, flags=re.I) if lede else ""   # "Poster by ..., presented at", not "poster presented at"
-        if what and not (len(what) > 1 and what[1].isupper()): what = what[0].lower() + what[1:]   # keep "JAXA", "ICPS"
-        desc = clip(f"{kind.capitalize()} by Md Sabbir Islam" + (f", {what}" if what else "") + f". {abstract or note}")
+        desc = research_text(r)
         og = (full(poster), *image_dims("/" + poster.lstrip("/")), e(kind.capitalize() + ": " + title)) if poster else None
         html = page("research/" + name + ".html", e(ptitle), e(desc), body,
                     extra_head=head + ld({k: v for k, v in art.items() if v}) + ld(crumbs), og=og)
         write("research/" + name + ".html", absolutize(html))
-    for old in glob.glob(os.path.join(OUT, "research", "*.html")):
-        if os.path.basename(old) not in made: os.remove(old)
+    for old in glob.glob(os.path.join(OUT, "research", "*.pdf")):
+        if os.path.basename(old) not in pdfs: os.remove(old)
+    words = lambda t: set(re.findall(r"\w+", str(t).lower()))
+    def find_new(base, old):
+        """The page an item moved to: only its year changed, or it has the same paper link or poster, or most of the same title."""
+        stem = lambda f: re.sub(r"(-\d{4})?\.html$", "", f)
+        for r, f in named:
+            if stem(f) == stem(base): return f
+        for r, f in named:
+            if any(str(r.get(k) or "").strip() and e(str(r[k]).strip()) in old for k in ("link", "poster")): return f
+        m = re.search(r'<h1 class="page-head__title">(.*?)</h1>', old, re.S); was = words(_html.unescape(m[1])) if m else set()
+        score = lambda t: len(was & words(t)) / max(len(was | words(t)), 1)
+        best = max(named, key=lambda x: score(x[0]["title"]), default=None)
+        return best[1] if best and score(best[0]["title"]) >= 0.5 else ""
+    tidy_folder("research", made, find_new, "research.html", "Research and publications")
     return items
 RESEARCH_PAGES = research_pages()
 
@@ -885,11 +1004,13 @@ def llms_txt():
         lines.append(f"- [{name}]({SITE if h == 'index.html' else SITE + h})")
     lines += ["", "## Maps", ""]
     for m in MAP_PAGES:
-        lines.append(f"- [{m['title']}]({SITE}maps/{slug(m['title'])}.html): " + clip(m.get("description", ""), 150))
+        lines.append(f"- [{m['title']}]({SITE}maps/{slug(m['title'])}.html): " + tidy_desc(m.get("description", "")))
     lines += ["", "## Research", ""]
     for r in newest_first(content("research")):
         page_url = f"{SITE}research/{research_slug(r)}.html" if str(r.get("title") or "").strip() else ""
-        lines.append((f"- [{r.get('title')}]({page_url})" if page_url else f"- {r.get('title')}") + f" ({r.get('year', '')}, {r.get('status') or r.get('type', '')})")
+        facts = [str(r.get(k) or "").strip().rstrip(".") for k in ("status", "venue", "year")]
+        lines.append((f"- [{r.get('title')}]({page_url})" if page_url else f"- {r.get('title')}") + ": " + ", ".join(filter(None, facts)) + "."
+                     + (f" https://doi.org/{doi_of(r)}" if doi_of(r) else ""))
     lines += ["", "## Contact", ""] + ([f"- Email: {EMAIL}"] if EMAIL else []) + ([f"- ORCID: {ORCID}"] if ORCID else []) + [""]
     return "\n".join(lines)
 write("llms.txt", llms_txt())
