@@ -263,5 +263,27 @@
     "image_alt": "Map of Dhaka showing walking time to the nearest public transport stop, with short walks in pink along the metro rail line and the old city, and long walks of over 20 minutes in dark gray across the eastern side",
     "link": "https://arcg.is/aq08X2",
     "link_label": "Open the story map"
+  },
+  {
+    "title": "Probabilistic Seismic Hazard Map of Bangladesh, 2026",
+    "year": "2026",
+    "order_date": "2026-10-01",
+    "tags": [
+      "Hazards and climate"
+    ],
+    "description": "How strongly the ground could shake in an earthquake: peak ground acceleration on rock with a 10% chance of being exceeded in 50 years. It rises from below 0.06 g in the far west to above 0.28 g around Sylhet and in the eastern hills.",
+    "image": "/assets/img/work/bangladesh-probabilistic-seismic-hazard-map-2026.webp",
+    "image_alt": "Seismic hazard map of Bangladesh, with peak ground acceleration from pale green in the west through yellow and orange to dark red around Sylhet and along the eastern border"
+  },
+  {
+    "title": "The Great River Basins of High Mountain Asia",
+    "year": "2026",
+    "order_date": "2026-10-01",
+    "tags": [
+      "Water"
+    ],
+    "description": "Eleven great river basins, from the Amu Darya and Indus to the Yangtze and Yellow River, with the Ganges, Brahmaputra and Meghna meeting in Bangladesh. Rivers are drawn wider where the average flow is larger.",
+    "image": "/assets/img/work/high-mountain-asia-great-river-basins.webp",
+    "image_alt": "Map of eleven river basins of High Mountain Asia in green, yellow and pink: Amu Darya, Tarim, Indus, Ganges, Brahmaputra, Meghna, Irrawaddy, Salween, Mekong, Yangtze and Yellow River, with rivers in blue by average flow"
   }
 ]

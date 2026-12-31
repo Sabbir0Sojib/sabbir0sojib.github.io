@@ -98,6 +98,8 @@ History of how this site was built, what was tried and why things are the way th
 
 82. **Easier to find for Google and chatbots.** A web search found the published paper but no page of his for his field and university. Added to every research and map page: one sentence with full name, field, lab and university (`author_line`, editable); on research pages also More research and View the code; `llms.txt` now has education, awards, skills, projects and full abstracts. Industry studies (not proven) say ChatGPT mostly cites pages Bing also ranks and that links from other sites matter most, so Bing Webmaster Tools, Google Scholar, ORCID and links from his GitHub repositories (none links to the site yet) come first; see `docs/PC_AI_SEO_TASKS.md`.
 
+83. **Two new maps:** Probabilistic Seismic Hazard Map of Bangladesh, 2026, and The Great River Basins of High Mountain Asia, in places 5 and 6 at the owner's request (new unseen field `order_date`; the real map dates are not known). Texts hold only what the maps show; data, method and tools wait for his project folders. Images are the 2000 px copies from chat.
+
 ## Open items
 
 - Gallery: EFAST and ICLESSD certificate photos came through chat at 480 to 800 px; full-size originals would be sharper.

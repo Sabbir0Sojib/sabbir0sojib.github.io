@@ -373,6 +373,7 @@
   // Newest first by date (YYYY-MM-DD); items with only a year come after the dated items of that year.
   // An optional "updated" date (research: accepted, published...) moves an item up without showing a date.
   function sortKey(x) {
+    if (x.order_date) return String(x.order_date);   // maps: a place in the list chosen by hand, not shown
     var k = x.date ? String(x.date) : (String(x.year || "0000").slice(0, 4) + "-00"), u = String(x.updated || "");
     return u > k ? u : k;
   }

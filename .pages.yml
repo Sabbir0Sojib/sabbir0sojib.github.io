@@ -50,6 +50,7 @@ content:
       - { name: title, label: Title, type: string, required: true }
       - { name: year, label: Year, type: string }
       - { name: date, label: "Date (sets the order; newest shows first)", type: date }
+      - { name: order_date, label: "Position date (optional, not shown; places the map as if it had this date)", type: date }
       - { name: description, label: Description, type: text }
       - { name: tools, label: "Tools (comma separated, for example: Python, geopandas)", type: string }
       - { name: repo, label: GitHub repository link, type: string, required: true }
