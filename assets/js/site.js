@@ -193,7 +193,7 @@
     el.innerHTML = newestFirst(all).slice(0, 3).map(function (r) {
       var done = /presented|published|accepted/i.test(r.status || "");
       var title = researchTitle(r);
-      return '<li class="cite"><p class="cite__meta"><span class="num">' + esc(r.year) + "</span><span>" + esc(TYPE_LABEL[r.type] || TYPE_LABEL.other) + "</span>" +
+      return '<li class="cite"><p class="cite__meta"><span class="num">' + esc(r.year) + "</span><span>" + esc(TYPE_LABEL[kindOf(r)] || TYPE_LABEL.other) + "</span>" +
         (r.status ? '<span class="status' + (done ? " status--done" : "") + '">' + esc(r.status) + "</span>" : "") + "</p>" +
         '<p class="cite__title">' + title + "</p>" +
         (r.venue ? '<p class="cite__venue">' + esc(r.venue) + "</p>" : "") + "</li>";
@@ -215,16 +215,18 @@
     }).join("");
   }
 
-  var TYPE_LABEL = { journal: "Journal manuscript", conference: "Conference paper", field: "Field work", thesis: "Thesis", other: "Research" };
+  // A journal item is an article once it is accepted or published, a manuscript until then (its Status in Pages CMS decides)
+  function kindOf(r) { return r.type === "journal" && /publish|accept/i.test(r.status || "") ? "article" : r.type || "other"; }
+  var TYPE_LABEL = { article: "Journal article", journal: "Journal manuscript", conference: "Conference paper", field: "Field work", thesis: "Thesis", other: "Research" };
   function boldOwner(authors) { return esc(authors).split(esc(OWNER)).join("<b>" + esc(OWNER) + "</b>"); }
   var GROUPS = [
-    ["journal", "Journal manuscripts"], ["conference", "Conference papers"],
+    ["article", "Journal articles"], ["journal", "Manuscripts"], ["conference", "Conference papers"],
     ["thesis", "Thesis"], ["field", "Field work"], ["other", "Other"]
   ];
   function renderResearch(el, list) {
     list = newestFirst(list);
     el.innerHTML = GROUPS.map(function (g) {
-      var items = list.filter(function (r) { return (r.type || "other") === g[0]; });
+      var items = list.filter(function (r) { return kindOf(r) === g[0]; });
       if (!items.length) return "";
       return '<section class="pubgroup" aria-labelledby="pg-' + g[0] + '">' +
         '<h2 class="pubgroup__title" id="pg-' + g[0] + '">' + g[1] + "</h2>" +
@@ -234,7 +236,9 @@
           var title = researchTitle(r);
           var pdf = r.pdf ? esc(safeUrl(r.pdf)) : "";
           var apdf = r.abstract_pdf ? esc(safeUrl(r.abstract_pdf)) : "";
-          var actions = pdf || apdf ? '<p class="pub__actions">' + (pdf ? '<a class="link" href="' + pdf + '" target="_blank" rel="noopener">Open PDF' + icon("arrow") + "</a>" +
+          var paper = /^https?:\/\//i.test(r.link || "") ? esc(safeUrl(r.link)) : "";
+          var actions = paper || pdf || apdf ? '<p class="pub__actions">' +
+            (paper ? '<a class="link" href="' + paper + '" target="_blank" rel="noopener">Read the paper' + icon("arrow") + "</a>" : "") + (pdf ? '<a class="link" href="' + pdf + '" target="_blank" rel="noopener">Open PDF' + icon("arrow") + "</a>" +
             '<a class="link" href="' + pdf + '" download>Download PDF</a>' : "") +
             (apdf ? '<a class="link" href="' + apdf + '" target="_blank" rel="noopener">Abstract PDF' + icon("arrow") + "</a>" : "") + "</p>" : "";
           var poster = r.poster ? '<figure class="shot pub__poster"><button class="mat shot__btn" type="button" data-lightbox="r' + g[0] + i + '" aria-label="View the poster: ' + esc(r.title) + '">' +
@@ -269,7 +273,8 @@
           '<div class="proj__top"><h2 class="proj__title"><a href="' + esc(safeUrl(p.repo)) + '" target="_blank" rel="noopener">' + esc(p.title) + '</a></h2><span class="shot__year">' + esc(p.year) + "</span></div>" +
           '<p class="proj__text">' + esc(p.description) + "</p>" +
           (tools ? '<p class="pcard__tools">' + esc(tools) + "</p>" : "") +
-          '<a class="link" href="' + esc(safeUrl(p.repo)) + '" target="_blank" rel="noopener">' + icon("github") + "View the code on GitHub" + icon("arrow") + "</a>" +
+          '<p class="pub__actions"><a class="link" href="' + esc(safeUrl(p.repo)) + '" target="_blank" rel="noopener">' + icon("github") + "View the code on GitHub" + icon("arrow") + "</a>" +
+          (/^https?:\/\//i.test(p.paper || "") ? '<a class="link" href="' + esc(safeUrl(p.paper)) + '" target="_blank" rel="noopener">Read the paper' + icon("arrow") + "</a>" : "") + "</p>" +
         "</div></article>";
     }).join("");
     var empty = document.querySelector(".list-empty");
@@ -433,7 +438,7 @@
   function applySite(scope, t) {
     scope.querySelectorAll("[data-site]").forEach(function (n) {
       var v = t && t[n.getAttribute("data-site")];
-      if (v) n.textContent = v;
+      if (v) n.textContent = String(v).replace("{year}", new Date().getFullYear());   // the footer year is always the current one
     });
   }
 

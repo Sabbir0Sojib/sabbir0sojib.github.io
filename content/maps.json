@@ -17,9 +17,9 @@
     "tags": [
       "Cities"
     ],
-    "description": "Mean density of structures per km² in each camp of the Kutupalong-Balukhali refugee camp complex, Cox's Bazar, Bangladesh. Structures include shelters, latrines, clinics and learning centers, not population. Data: OpenStreetMap. Tools: QGIS.",
+    "description": "Mean density of structures per km² in each camp of the Kutupalong-Balukhali refugee camp complex, Cox’s Bazar, Bangladesh. Structures include shelters, latrines, clinics and learning centers, not population. Data: OpenStreetMap. Tools: QGIS.",
     "image": "/assets/img/work/kutupalong-balukhali-refugee-camp-structure-density.webp",
-    "image_alt": "Map of the Kutupalong-Balukhali refugee camps in Cox's Bazar, each camp shaded by structures per square kilometer, densest in Camps 3, 6, 15 and 18"
+    "image_alt": "Map of the Kutupalong-Balukhali refugee camps in Cox’s Bazar, each camp shaded by structures per square kilometer, densest in Camps 3, 6, 15 and 18"
   },
   {
     "title": "Maritime Traffic Density in the Bay of Bengal (2015-2021)",
@@ -52,7 +52,7 @@
     ],
     "description": "Where tree cover was lost in the hill and coastal districts of Chattogram Division from 2001 to 2025, by year of loss.\nData Source: University of Maryland, Hansen Global Forest Change v1.13\nMethod: Annual loss year classification (30 m, canopy ≥30% forest baseline)",
     "image": "/assets/img/work/southeastern-bangladesh-tree-cover-loss-2001-2025.webp",
-    "image_alt": "Map of tree cover loss from 2001 to 2025 across Khagrachhari, Rangamati, Bandarban, Chattogram and Cox's Bazar, with loss colored by year from yellow to dark red over green remaining forest."
+    "image_alt": "Map of tree cover loss from 2001 to 2025 across Khagrachhari, Rangamati, Bandarban, Chattogram and Cox’s Bazar, with loss colored by year from yellow to dark red over green remaining forest."
   },
   {
     "title": "Elevation, southeastern Bangladesh",
@@ -61,7 +61,7 @@
     "tags": [
       "Land and terrain"
     ],
-    "description": "Bandarban, Rangamati, Khagrachhari, Chattogram and Cox's Bazar. ALOS World 3D 30 m DEM.",
+    "description": "Bandarban, Rangamati, Khagrachhari, Chattogram and Cox’s Bazar. ALOS World 3D 30 m DEM.",
     "image": "/assets/img/work/elevation-southeast-bangladesh.webp",
     "image_alt": "Hillshaded elevation map of the Chattogram Hill Tracts and coastal southeast Bangladesh"
   },

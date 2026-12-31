@@ -1,5 +1,5 @@
 /* Pin the Place: a geography game on an unlabeled satellite map, for Bangladesh or the whole world.
-   Bangladesh: Easy (8 divisions), Medium (64 districts), Hard (544 upazilas), Landmarks (content/places.json).
+   Bangladesh: Easy (8 divisions), Medium (64 districts), Hard (544 upazilas and city thanas), Landmarks (content/places.json).
    World: Countries (Natural Earth 1:110m, public domain), Wonders (content/world-places.json).
    Bangladesh boundaries: geoBoundaries gbOpen BGD ADM1 to ADM3 (source: BBS and OCHA, CC BY 3.0 IGO).
    A guess inside the right area scores 1000; otherwise points fall with distance to its border. */
@@ -100,7 +100,7 @@
           var p = f.properties;
           var hint = level.id === "easy" ? "One of the 8 divisions"
             : level.id === "medium" ? "District in " + p.v + " Division"
-            : "Upazila in " + p.d + " District, " + p.v + " Division";
+            : "Upazila or city thana in " + p.d + " District, " + p.v + " Division";
           return { name: p.n, at: [p.lat, p.lng], feature: f, hint: hint,
                    fact: level.id === "easy" ? p.n + " Division" : level.id === "medium" ? p.n + " District, " + p.v + " Division" : p.n + ", " + p.d + " District, " + p.v + " Division" };
         });

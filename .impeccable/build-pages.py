@@ -2,7 +2,7 @@
 import os, re, glob, datetime, json, shutil, filecmp, html as _html
 from urllib.parse import unquote
 OUT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))   # the repository folder
-VER = "20261226a"   # bump to force browsers to load new CSS/JS
+VER = "20261231a"   # bump to force browsers to load new CSS/JS
 NAV = [("index.html","Profile"),("research.html","Research"),("projects.html","Projects"),("maps.html","Maps"),("gallery.html","Gallery"),("fun.html","Fun")]
 CUR = ' aria-current="page"'
 SITE = "https://sabbir0sojib.github.io/"
@@ -32,7 +32,7 @@ def _profile_links(item):
     if EMAIL: links.append(f'<a href="mailto:{e(EMAIL)}">{icon("envelope")}Email</a>')
     return links
 FOOTER_TAGLINE = _html.escape(_SITE_TEXT.get("footer_tagline") or "")
-FOOTER_TEXT = _html.escape(_SITE_TEXT.get("footer") or "")
+FOOTER_TEXT = _html.escape(str(_SITE_TEXT.get("footer") or "").replace("{year}", str(datetime.date.today().year)))
 
 def slug(t):
     """Page name for a map, the same rule as mapSlug() in assets/js/site.js."""
@@ -377,7 +377,7 @@ def projects_jsonld():
         items.append({"@type": "ListItem", "position": i + 1, "item": {
             "@type": "SoftwareSourceCode", "name": p.get("title"), "description": p.get("description", ""),
             "codeRepository": p.get("repo"), "author": AUTHOR, "dateCreated": p.get("date") or p.get("year"),
-            "keywords": ", ".join(tools), **({"programmingLanguage": langs} if langs else {})}})
+            "keywords": ", ".join(tools), **({"programmingLanguage": langs} if langs else {}), **({"citation": p["paper"]} if str(p.get("paper") or "").startswith("http") else {})}})
     return ld({"@context": "https://schema.org", "@type": "ItemList", "name": "Projects by Md Sabbir Islam", "itemListElement": items})
 
 def research_jsonld():
@@ -458,7 +458,7 @@ write("research.html", page("research.html","GIS and Remote Sensing Research and
     </div>
 {LIGHTBOX}""", extra_head=research_jsonld()))
 
-write("projects.html", page("projects.html","GIS and remote sensing projects on GitHub | Md Sabbir Islam","Open source GIS and remote sensing code by Md Sabbir Islam: Earth Engine, Python and deep learning projects on cyclones, heat, water and trees.", f"""    <div class="band">
+write("projects.html", page("projects.html","GIS and remote sensing projects on GitHub | Md Sabbir Islam","GIS and remote sensing code on GitHub by Md Sabbir Islam: Earth Engine, Python and deep learning projects on cyclones, heat, water and trees.", f"""    <div class="band">
       <div class="wrap">
         <header class="page-head">
           <h1 class="page-head__title" data-site="projects_title">Projects</h1>
@@ -631,7 +631,7 @@ fun = f"""    <div class="band">
       <section class="howto" aria-labelledby="howto-title">
         <div class="howto__intro">
           <h2 class="sec-title" id="howto-title" data-site="fun_howto_title">How to play</h2>
-          <p data-site="fun_howto">Pick a game and a region, Bangladesh or the whole world. In Pin the Place, tap the map to drop a pin and lock in your guess: a pin inside the right area, or right on the landmark, scores 1,000 points, and the further away it lands, the fewer points you get. In Satellite Detective, name the place you see from above; zooming out helps, but lowers the points (1,000, 600 or 300). Bangladesh covers 8 divisions, 64 districts, 544 upazilas and famous landmarks; World covers 167 countries and famous places.</p>
+          <p data-site="fun_howto">Pick a game and a region, Bangladesh or the whole world. In Pin the Place, tap the map to drop a pin and lock in your guess: a pin inside the right area, or right on the landmark, scores 1,000 points, and the further away it lands, the fewer points you get. In Satellite Detective, name the place you see from above; zooming out helps, but lowers the points (1,000, 600 or 300). Bangladesh covers 8 divisions, 64 districts, 544 upazilas and city thanas, and famous landmarks; World covers 167 countries and famous places.</p>
         </div>
         <h3 class="howto__sub" data-site="fun_places_title">Landmarks in the games</h3>
         <div class="howto__lists">

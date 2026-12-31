@@ -36,7 +36,7 @@ content:
       - { name: notfound_title, label: "Page not found (404): title", type: string }
       - { name: notfound_text, label: "Page not found (404): text", type: text }
       - { name: footer_tagline, label: Footer line under your name, type: text }
-      - { name: footer, label: Footer copyright line, type: string }
+      - { name: footer, label: "Footer copyright line ({year} becomes the current year)", type: string }
 
   - name: projects
     label: Projects (GitHub)
@@ -52,6 +52,7 @@ content:
       - { name: description, label: Description, type: text }
       - { name: tools, label: "Tools (comma separated, for example: Python, geopandas)", type: string }
       - { name: repo, label: GitHub repository link, type: string, required: true }
+      - { name: paper, label: "Link to the paper about this project (optional; adds Read the paper)", type: string }
       - { name: image, label: Preview image (optional), type: image }
       - { name: image_alt, label: Image description (for screen readers), type: string }
 
@@ -97,7 +98,7 @@ content:
         type: select
         options:
           values:
-            - { value: journal, label: Journal manuscript }
+            - { value: journal, label: Journal article or manuscript }
             - { value: conference, label: Conference paper }
             - { value: field, label: Field work }
             - { value: thesis, label: Thesis }

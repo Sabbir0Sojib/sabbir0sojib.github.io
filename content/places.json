@@ -14,14 +14,14 @@
     "zoom": 14
   },
   {
-    "name": "Cox's Bazar Sea Beach",
+    "name": "Cox’s Bazar Sea Beach",
     "lat": 21.4395,
     "lng": 91.976,
     "fact": "One of the longest natural sea beaches in the world, about 120 km of unbroken sand.",
     "zoom": 13
   },
   {
-    "name": "Saint Martin's Island",
+    "name": "Saint Martin’s Island",
     "lat": 20.6237,
     "lng": 92.3234,
     "fact": "The only coral island of Bangladesh, in the Bay of Bengal.",
@@ -31,14 +31,14 @@
     "name": "Inani Beach",
     "lat": 21.23,
     "lng": 92.047,
-    "fact": "A rocky coral beach south of Cox's Bazar.",
+    "fact": "A rocky coral beach south of Cox’s Bazar.",
     "zoom": 15
   },
   {
     "name": "Himchari",
     "lat": 21.355,
     "lng": 92.028,
-    "fact": "Hills and a small waterfall right beside the Cox's Bazar coast.",
+    "fact": "Hills and a small waterfall right beside the Cox’s Bazar coast.",
     "zoom": 14
   },
   {
@@ -52,11 +52,11 @@
     "name": "Patenga Beach",
     "lat": 22.235,
     "lng": 91.7903,
-    "fact": "Chattogram's sea beach at the mouth of the Karnaphuli River.",
+    "fact": "Chattogram’s sea beach at the mouth of the Karnaphuli River.",
     "zoom": 14
   },
   {
-    "name": "Foy's Lake",
+    "name": "Foy’s Lake",
     "lat": 22.3706,
     "lng": 91.7958,
     "fact": "A man-made lake among the hills of Chattogram, built in 1924.",
@@ -224,7 +224,7 @@
     "zoom": 16
   },
   {
-    "name": "National Martyrs' Memorial",
+    "name": "National Martyrs’ Memorial",
     "lat": 23.911,
     "lng": 90.2544,
     "fact": "The national monument in Savar honoring the heroes of 1971.",
