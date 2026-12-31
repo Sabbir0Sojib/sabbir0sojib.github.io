@@ -338,7 +338,8 @@ cite { font-style: normal; }
 .paper__poster { margin: 0; }
 .paper__poster .mat { padding: 12px; }
 .paper__poster img { width: 100%; height: auto; box-shadow: var(--print-shadow); }
-.paper__back { margin: 48px 0 clamp(48px, 6vw, 80px); }
+.paper__by { color: var(--ink-2); max-width: 68ch; }
+.paper__by a { color: var(--accent); }
 @media (max-width: 820px) {
   .paper { grid-template-columns: minmax(0, 1fr); }
   .paper__side { position: static; max-width: 360px; }

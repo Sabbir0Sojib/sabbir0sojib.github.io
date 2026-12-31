@@ -2,7 +2,7 @@
 import os, re, glob, datetime, json, shutil, filecmp, html as _html
 from urllib.parse import unquote
 OUT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))   # the repository folder
-VER = "20261231a"   # bump to force browsers to load new CSS/JS
+VER = "20261231b"   # bump to force browsers to load new CSS/JS
 NAV = [("index.html","Profile"),("research.html","Research"),("projects.html","Projects"),("maps.html","Maps"),("gallery.html","Gallery"),("fun.html","Fun")]
 CUR = ' aria-current="page"'
 SITE = "https://sabbir0sojib.github.io/"
@@ -31,6 +31,7 @@ def _profile_links(item):
     if GITHUB: links.append(f'<a href="{e(GITHUB)}" target="_blank" rel="me noopener">{icon("github")}GitHub</a>')
     if EMAIL: links.append(f'<a href="mailto:{e(EMAIL)}">{icon("envelope")}Email</a>')
     return links
+AUTHOR_LINE = " ".join(str(_SITE_TEXT.get("author_line") or "").split()).rstrip(".")   # one sentence with full name, field and university
 FOOTER_TAGLINE = _html.escape(_SITE_TEXT.get("footer_tagline") or "")
 FOOTER_TEXT = _html.escape(str(_SITE_TEXT.get("footer") or "").replace("{year}", str(datetime.date.today().year)))
 
@@ -200,7 +201,7 @@ def person_jsonld():
         "@id": SITE + "#person",
         "name": p.get("name"),
         "alternateName": ["Sabbir Islam Sojib", "Md. Sabbir Islam", "Sabbir0Sojib"],   # "Md." is how journals print it
-        "description": " ".join(str(p.get("bio") or "").split()),
+        "description": AUTHOR_LINE or " ".join(str(p.get("bio") or "").split()),
         "url": SITE,
         "image": SITE + p.get("photo", "").lstrip("/"),
         "jobTitle": p.get("role"),
@@ -795,6 +796,7 @@ def map_pages():
         <h2 class="sec-title" id="about-map">About this map</h2>
         {about_html}
         <dl class="mapfacts">{facts_html}</dl>
+        {f'<p class="mapabout__use">{_html.escape(AUTHOR_LINE)}. <a href="index.html">See the profile</a></p>' if AUTHOR_LINE else ""}
         <p class="mapabout__use">Using this map: please credit Md Sabbir Islam and link to this page. For a full-resolution copy or permission to reuse it, <a href="/#contact">email me</a>.</p>
       </section>
 
@@ -872,6 +874,8 @@ def research_pages():
         btns = ""
         if pdf: btns += f'<a class="pill" href="/{e(pdf.lstrip("/"))}" target="_blank" rel="noopener">Open PDF{ARROW}</a><a class="btn" href="/{e(pdf.lstrip("/"))}" download>Download PDF</a>'
         if re.match(r"^https?://", link, re.I): btns += f'<a class="btn" href="{e(link)}" target="_blank" rel="noopener">Read the paper{ARROW}</a>'
+        for p in content("projects"):   # the project whose Link to the paper is this paper
+            if link and str(p.get("paper") or "").strip() == link and p.get("repo"): btns += f'<a class="btn" href="{e(p["repo"])}" target="_blank" rel="noopener">View the code{ARROW}</a>'
         if btns: side += f'\n        <p class="btn-row paper__actions">{btns}</p>'
         abs_pdf = str(r.get("abstract_pdf") or "").strip()
         if abs_pdf: side += f'\n        <p class="paper__more"><a class="link" href="/{e(abs_pdf.lstrip("/"))}" target="_blank" rel="noopener">Abstract book page (PDF){ARROW}</a></p>'
@@ -896,6 +900,18 @@ def research_pages():
           <h2 class="sec-title" id="cite">Cite this {kind}</h2>
           <div class="paper__cite"><p>{cite_html}</p>{copy}</div>
         </section>'''
+        by_sec = f'''
+        <section aria-labelledby="author">
+          <h2 class="sec-title" id="author">About {OWNER}</h2>
+          <p class="paper__by">{e(AUTHOR_LINE)}. <a href="index.html">See the profile</a></p>
+        </section>''' if AUTHOR_LINE else ""
+        # three other items, those about the same subject first, so readers and search engines find related work
+        subject = lambda t: {w for w in re.findall(r"[a-z]{4,}", str(t).lower()) if w not in ("with", "using", "from", "analysis", "techniques", "bangladesh")}
+        others = sorted((o for o in items if o is not r), key=lambda o: -len(subject(o["title"]) & subject(title)))[:3]
+        more = "".join(f'''
+          <li class="cite"><p class="cite__meta"><span class="num">{e(o.get("year") or "")}</span>{f"<span>{e(o['status'])}</span>" if o.get("status") else ""}</p>
+            <p class="cite__title"><a href="/research/{research_slug(o)}.html">{e(o["title"])}</a></p>
+            <p class="cite__venue">{e(o.get("venue") or "")}</p></li>''' for o in others)
         body = f"""    <div class="band">
       <div class="wrap">
         <header class="page-head page-head--compact page-head--paper">
@@ -906,10 +922,16 @@ def research_pages():
     </div>
     <div class="wrap paper{"" if side else " paper--solo"}">
       <div class="paper__text">
-        <p class="paper__authors">{bold(authors)}</p>{about}{cite_sec}
+        <p class="paper__authors">{bold(authors)}</p>{about}{cite_sec}{by_sec}
       </div>{aside}
     </div>
-    <div class="wrap"><p class="paper__back"><a class="more-link" href="research.html">See all research</a></p></div>
+    <div class="wrap">
+      <section class="home-sec" aria-labelledby="more-research">
+        <div class="sec-head"><h2 class="sec-title" id="more-research">More research</h2><a class="more-link" href="research.html">See all research</a></div>
+        <ol class="cites">{more}
+        </ol>
+      </section>
+    </div>
 
 {LIGHTBOX}"""
         # Google Scholar reads these citation_ tags; it lists only items whose abstract or full text is on the page
@@ -997,9 +1019,14 @@ write("sitemap.xml", f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="ht
 # llms.txt: a plain summary of the site for AI search tools (ChatGPT, Perplexity, Google AI Overviews)
 def llms_txt():
     lines = ["# Md Sabbir Islam", "",
-             "> GIS, remote sensing and geospatial deep learning researcher at Pabna University of Science and Technology (PUST), Bangladesh. "
-             "Maps trees, floods, cyclones and land use from drone and satellite imagery.", "",
-             "## Pages", ""]
+             f"> {AUTHOR_LINE}. Maps trees, floods, cyclones and land use from drone and satellite imagery.", "",
+             "Also known as Sabbir Islam Sojib; papers print the name as Md. Sabbir Islam or Islam, M.S.", "",
+             "## Education and experience", ""]
+    p = content("profile"); one = lambda v: " ".join(str(v or "").split())
+    lines += [f"- {one(x.get('title'))} ({one(x.get('when'))}): {one(x.get('detail'))}" for x in p.get("experience", [])]
+    lines += ["", "## Awards", ""] + [f"- {one(a.get('text'))} ({one(a.get('year'))})" for a in p.get("awards", [])]
+    lines += ["", "## Skills and interests", ""] + [f"- {one(s.get('group'))}: {one(s.get('items'))}" for s in p.get("skills", [])]
+    lines += ["- Research interests: " + ", ".join(one(i) for i in p.get("interests", [])), "", "## Pages", ""]
     for h, name in NAV:
         lines.append(f"- [{name}]({SITE if h == 'index.html' else SITE + h})")
     lines += ["", "## Maps", ""]
@@ -1010,7 +1037,8 @@ def llms_txt():
         page_url = f"{SITE}research/{research_slug(r)}.html" if str(r.get("title") or "").strip() else ""
         facts = [str(r.get(k) or "").strip().rstrip(".") for k in ("status", "venue", "year")]
         lines.append((f"- [{r.get('title')}]({page_url})" if page_url else f"- {r.get('title')}") + ": " + ", ".join(filter(None, facts)) + "."
-                     + (f" https://doi.org/{doi_of(r)}" if doi_of(r) else ""))
+                     + (f" https://doi.org/{doi_of(r)}" if doi_of(r) else "") + (f" Abstract: {one(r['abstract'])}" if r.get("abstract") else ""))
+    lines += ["", "## Projects (code on GitHub)", ""] + [f"- [{one(x.get('title'))}]({one(x.get('repo'))}): {one(x.get('description'))}" for x in newest_first(content("projects"))]
     lines += ["", "## Contact", ""] + ([f"- Email: {EMAIL}"] if EMAIL else []) + ([f"- ORCID: {ORCID}"] if ORCID else []) + [""]
     return "\n".join(lines)
 write("llms.txt", llms_txt())

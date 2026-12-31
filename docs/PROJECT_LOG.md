@@ -96,6 +96,8 @@ History of how this site was built, what was tried and why things are the way th
 
 81. **Full site audit, all findings fixed.** Published paper was still called a Journal manuscript: Research now has Journal articles and Manuscripts (the status decides), and the list links to the paper. Pabna Urban Forest links to the paper (new optional project field `paper`). The 544 areas of the Hard level are named as upazilas and city thanas (entry 72 wrongly kept "544 upazilas"). ICPS-2026 is the 2nd conference, as on its banners. Footer year updates itself (`{year}`). Projects search text no longer says open source (6 of 11 repositories have no license file). Curly apostrophes in the content. Checks: 66 page views, axe, Impeccable at 4 sizes, both games on every level, Taste, Unslop and Vercel rules. Waiting for the owner: 26.4% canopy on the ETSD poster against 17.3 to 24.3% in the paper (say early result?).
 
+82. **Easier to find for Google and chatbots.** A web search found the published paper but no page of his for his field and university. Added to every research and map page: one sentence with full name, field, lab and university (`author_line`, editable); on research pages also More research and View the code; `llms.txt` now has education, awards, skills, projects and full abstracts. Industry studies (not proven) say ChatGPT mostly cites pages Bing also ranks and that links from other sites matter most, so Bing Webmaster Tools, Google Scholar, ORCID and links from his GitHub repositories (none links to the site yet) come first; see `docs/PC_AI_SEO_TASKS.md`.
+
 ## Open items
 
 - Gallery: EFAST and ICLESSD certificate photos came through chat at 480 to 800 px; full-size originals would be sharper.

@@ -43,7 +43,7 @@ Use this short description where one is needed:
 4. Click **Performance** and write down for Sabbir: total clicks, total impressions, and the top 5 search words for the last 3 months.
 5. Click **Pages** (under Indexing) and write down how many pages are indexed and the reasons listed for any that are not. "Page with redirect" is fine for old addresses (for example the paper's old address ending in `-2026.html`).
 
-## Task 2. Bing Webmaster Tools (also covers DuckDuckGo, Yahoo and ChatGPT search)
+## Task 2. Bing Webmaster Tools (important: ChatGPT search, Copilot, DuckDuckGo and Yahoo lean on Bing)
 
 1. Open https://www.bing.com/webmasters and ask Sabbir to sign in (a Google or Microsoft account works).
 2. If the site is not added yet, choose **Import from Google Search Console**. This adds and verifies the site with no files needed. Allow it to read Search Console when asked.
@@ -90,6 +90,10 @@ Use this short description where one is needed:
 2. In **URL**, put `https://sabbir0sojib.github.io`. In **Bio**, put a short line such as `GIS and remote sensing, PUST, Bangladesh`. Click **Update profile**.
 3. Check whether the repository `Sabbir0Sojib/Sabbir0Sojib` exists (it is the profile README shown on his GitHub page). If it exists, show Sabbir a one-line addition with the website link and wait for his OK before saving. If it does not exist, just note it. Do not create it.
 4. Open https://github.com/Sabbir0Sojib/Pabna_Urban_Forest (the code behind the published paper). Click the gear next to **About** and put `https://doi.org/10.1016/j.jag.2026.105736` in **Website**. Do the same on his other repositories with `https://sabbir0sojib.github.io`. These links help Google connect his work.
+
+5. None of his repositories links to the website yet. For each one, show Sabbir this line for the end of its README and add it after his OK:
+   `Made by [Md Sabbir Islam](https://sabbir0sojib.github.io), GIS and remote sensing researcher, Pabna University of Science and Technology (PUST), Bangladesh.`
+   In `Pabna_Urban_Forest` also add: `Paper: https://doi.org/10.1016/j.jag.2026.105736`
 
 ## Task 7. ResearchGate and Academia.edu (only if he already has accounts)
 
